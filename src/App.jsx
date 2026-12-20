@@ -5,8 +5,9 @@ import {
   BookOpen, CalendarDays, LayoutGrid, User, Sparkles, Copy, Check,
   Star, Trash2, Download, Upload, ArrowRight, ArrowLeft, Pencil, Save,
   ListChecks, Text, Send, Loader2, RefreshCw, KeyRound, Share2, Image as ImageIcon,
+  Droplet, Flame, Target, Lightbulb, Gift,
 } from "lucide-react";
-import { loadData, saveData, loadAIConfig, saveAIConfig, loadTheme, saveTheme, loadClipboard, saveClipboard } from "./storage.js";
+import { loadData, saveData, loadAIConfig, saveAIConfig, loadTheme, saveTheme, loadClipboard, saveClipboard, loadInsights, saveInsights, loadSeenVersion, saveSeenVersion } from "./storage.js";
 import { sendToModel } from "./ai.js";
 
 /* ============================================================
@@ -18,42 +19,46 @@ import { sendToModel } from "./ai.js";
 const PALETTES = {
   // פלטת ברירת המחדל — ירוק וכתום (מדגימת תמונת המיתוג)
   green: {
-    coral: "#3FA33F", rose: "#2E8B3D", violet: "#2E8B3D",
-    gradPrimary: "linear-gradient(135deg,#1E7B3C 0%,#3FA33F 48%,#8BC34A 100%)",
-    gradWarm: "linear-gradient(135deg,#F0B44E,#E2891F)",
-    protein: "#2E8B3D", carbs: "#DE8A1E", fat: "#7CB342",
-    proteinL: "#E6F3E4", carbsL: "#FBEEDA", fatL: "#EEF6E1",
-    ink: "#15251B", text2: "#3F5246", text3: "#8FA394",
-    border: "#E6EFE4", surface: "#FFFFFF", page: "#F6F9F4",
-    soft: "#EAF5E6", pillBg: "#EAF5E6", pillText: "#2E8B3D",
-    emptyFrom: "#F1F8EC", emptyTo: "#E8F4E0", emptyBorder: "#9CCB6B",
-    ringTrack: "#EAF1E6", navBg: "rgba(252,255,250,.92)", navIdle: "#A9BCA9",
-    overlayBg: "rgba(18,32,22,.42)", starOn: "#E8A33D", starOff: "#DCE8D8",
+    coral: "#2C6E57", rose: "#2C6E57", violet: "#2C6E57",
+    gradPrimary: "#2C6E57",
+    gradWarm: "#E4F5B0",
+    protein: "#3E6BF2", carbs: "#F59E0B", fat: "#EC4E8A",
+    proteinL: "#E8EEFE", carbsL: "#FEF3DC", fatL: "#FDE7F0",
+    proteinT: "#2F5BDA", carbsT: "#8A5400", fatT: "#B4246E",
+    ink: "#1F3A2E", text2: "#4F5E55", text3: "#66756B",
+    border: "#E3E8DA", surface: "#FFFFFF", page: "#FFFFFF",
+    soft: "#EDF0E6", pillBg: "#EDF0E6", pillText: "#2C6E57",
+    emptyFrom: "transparent", emptyTo: "transparent", emptyBorder: "#D3D9CC",
+    ringTrack: "#FFFFFF", navBg: "#FFFFFF", navIdle: "#7A887F",
+    overlayBg: "rgba(31,58,46,.38)", starOn: "#E9B300", starOff: "#DCE3D3",
     over: "#E2891F",
-    water: "#3EC5EC", waterSoft: "#ECF8FD", waterEdge: "#AFD8E6",
-    dangerGrad: "linear-gradient(135deg,#E05A4B,#C0392B)", dangerShadow: "0 14px 34px rgba(192,57,43,.3)",
-    shCard: "0 6px 16px rgba(20,40,25,.06)",
-    shRaised: "0 8px 20px rgba(20,40,25,.07)",
-    shWarm: "0 6px 14px rgba(46,139,61,.3)",
-    shGlow: "0 14px 34px rgba(46,139,61,.28)",
-    shFab: "0 10px 22px rgba(46,139,61,.36)",
-    shFrame: "0 0 60px rgba(46,139,61,.07)",
-    accent: "#2E8B3D", accentRing: "rgba(46,139,61,.14)",
+    water: "#19B5D8", waterSoft: "#FFFFFF", waterEdge: "#A9DCEA", waterCard: "#E4F6FB", waterText: "#0B6E86",
+    lime: "#C8F04A", limeSoft: "#E4F5B0", limeText: "#2F4420", limeTrack: "#F3FBD9",
+    good: "#DDF3E6",
+    dangerGrad: "#C2316F", dangerShadow: "none",
+    shCard: "none",
+    shRaised: "none",
+    shWarm: "none",
+    shGlow: "0 10px 22px rgba(44,110,87,.22)",
+    shFab: "0 8px 18px rgba(150,190,40,.45)",
+    shFrame: "0 0 60px rgba(44,110,87,.06)",
+    accent: "#2C6E57", accentRing: "rgba(44,110,87,.15)",
     // גרסה כהה — דורסת את צבעי המשטחים והטקסט
     dark: {
-      coral:"#63C463", rose:"#4FB55A", violet:"#8BC34A",
-      protein:"#6CC46C", carbs:"#E8A33D", fat:"#A5D46A",
-      proteinL:"#17271A", carbsL:"#2A2113", fatL:"#1E2A16",
-      ink:"#EAF2E7", text2:"#B3C3B6", text3:"#7C8F80",
-      border:"#26332A", surface:"#182018", page:"#0F1511",
-      soft:"#1E2A1F", pillBg:"#223026", pillText:"#9CCB6B",
-      emptyFrom:"#162016", emptyTo:"#182418", emptyBorder:"#3E6B42",
-      ringTrack:"#223026", navBg:"rgba(14,20,15,.92)", navIdle:"#5E7362",
-      overlayBg:"rgba(0,0,0,.6)", starOn:"#E8A33D", starOff:"#2A382D",
-      over:"#F0B44E", accent:"#6CC46C", accentRing:"rgba(108,196,108,.2)",
-      water:"#57D4F2", waterSoft:"#12313B", waterEdge:"#35606C",
-      shCard:"0 6px 16px rgba(0,0,0,.45)", shRaised:"0 8px 20px rgba(0,0,0,.5)",
-      shGlow:"0 14px 34px rgba(46,139,61,.35)", shFab:"0 10px 22px rgba(0,0,0,.5)",
+      coral:"#7FD3A8", rose:"#7FD3A8", violet:"#7FD3A8", gradPrimary:"#358468",
+      protein:"#6F93FF", carbs:"#F5B23D", fat:"#F27EB4",
+      proteinL:"#1A2440", carbsL:"#33270F", fatL:"#3A1626",
+      proteinT:"#A9BEFF", carbsT:"#FFC566", fatT:"#FF9CC4",
+      ink:"#EAF2E7", text2:"#B3C3B6", text3:"#8FA295",
+      border:"#2A4033", surface:"#1E3128", page:"#15241D",
+      soft:"#24382E", pillBg:"#24382E", pillText:"#C8F04A",
+      emptyFrom:"transparent", emptyTo:"transparent", emptyBorder:"#34483B",
+      ringTrack:"#1E3128", navBg:"#1E3128", navIdle:"#8FA295",
+      overlayBg:"rgba(0,0,0,.55)", starOn:"#E9B300", starOff:"#33463A",
+      over:"#F0B44E", accent:"#C8F04A", accentRing:"rgba(200,240,74,.2)",
+      water:"#57D4F2", waterSoft:"#1E3128", waterEdge:"#2F6676", waterCard:"#0F2A33", waterText:"#6FDBF2",
+      limeSoft:"#2E3F17", limeText:"#DDF59A", limeTrack:"#3A4E1D", good:"#1E3A2C",
+      shGlow:"0 10px 22px rgba(0,0,0,.35)", shFab:"0 8px 18px rgba(0,0,0,.45)",
       shFrame:"0 0 60px rgba(0,0,0,.35)",
     },
   },
@@ -80,6 +85,9 @@ const PALETTES = {
     shFab: "0 10px 22px rgba(255,78,126,.42)",
     shFrame: "0 0 60px rgba(124,58,237,.08)",
     accent: "#FF4E7E", accentRing: "rgba(255,78,126,.12)",
+    proteinT: "#0B7A5C", carbsT: "#8A5400", fatT: "#B4246E",
+    waterCard: "#ECF8FD", waterText: "#0B6E86",
+    lime: "#FFB3C7", limeSoft: "#FFE3EC", limeText: "#7A1F45", limeTrack: "#FFF4F8", good: "#E6F6EF",
     // גרסה כהה — דורסת את צבעי המשטחים והטקסט
     dark: {
       coral:"#FF9A82", rose:"#FF7EA6", violet:"#B08CF5",
@@ -92,6 +100,8 @@ const PALETTES = {
       ringTrack:"#2A2536", navBg:"rgba(18,15,26,.92)", navIdle:"#6A6280",
       overlayBg:"rgba(0,0,0,.62)", starOn:"#F5B301", starOff:"#332D42",
       over:"#FF7EA6", accent:"#FF7EA6", accentRing:"rgba(255,78,126,.2)",
+      proteinT:"#6FE0B8", carbsT:"#FFC566", fatT:"#FF9CC4", waterCard:"#152A34", waterText:"#6FDBF2",
+      limeSoft:"#3A1F2C", limeText:"#FFC2D6", limeTrack:"#4A2A38", good:"#14251F",
       water:"#57D4F2", waterSoft:"#152A34", waterEdge:"#3A5A66",
       shCard:"0 6px 16px rgba(0,0,0,.45)", shRaised:"0 8px 20px rgba(0,0,0,.5)",
       shGlow:"0 14px 34px rgba(255,78,126,.35)", shFab:"0 10px 22px rgba(0,0,0,.5)",
@@ -104,6 +114,8 @@ const THEME_OPTIONS = [["system","🖥️","מערכת"],["light","☀️","בה
 let PALETTE_NAME = "";
 let MODE_NAME = "";
 let T = PALETTES.green;
+
+const RF = "'Varela Round','Heebo',system-ui,sans-serif";
 
 const MEAL_TYPES = {
   breakfast: { label: "ארוחת בוקר", icon: Sunrise, emoji: "🍳" },
@@ -144,7 +156,7 @@ const UNITS = ["גרם", "מ״ל", "יחידה", "כף", "כוס", "פרוסה"]
 const HE_DAYS = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
 const HE_DAYS_SHORT = ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"];
 const HE_MONTHS = ["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
-const APP_VERSION = "2.68";
+const APP_VERSION = "2.0";
 // משך תוקף "לוח ההעתקה" — ארוחה מועתקת ניתנת להדבקה למשך דקה בלבד
 const CLIP_TTL_MS = 60 * 1000;
 
@@ -267,51 +279,52 @@ function ConfirmDialog({ title, message, confirmLabel="אישור", cancelLabel=
 // ============================================================
 //  THE PLATE — dual ring (outer: calories vs goal, inner: macros)
 // ============================================================
-function Plate({ totals, goal, health }) {
+function Plate({ totals, goal, health, goals }) {
   const consumed = Math.round(totals.calories);
   const ratio = goal ? consumed/goal : 0;
-  const R_OUT = 82, R_IN = 60, C_OUT = 2*Math.PI*R_OUT, C_IN = 2*Math.PI*R_IN;
-  const outFill = Math.min(ratio,1) * C_OUT;
-
-  const pC = totals.protein*4, cC = totals.carbs*4, fC = totals.fat*9;
-  const mTotal = pC+cC+fC;
-  const segs = mTotal>0 ? [
-    { color:T.protein, len:(pC/mTotal)*C_IN },
-    { color:T.carbs,   len:(cC/mTotal)*C_IN },
-    { color:T.fat,     len:(fC/mTotal)*C_IN },
-  ] : [];
-  let acc = 0;
-
+  const R = 50, C = 2*Math.PI*R;
+  const fill = Math.min(ratio,1) * C;
+  const g = Math.round(goal || 0);
+  const remaining = g - consumed;
+  const over = g > 0 && remaining < 0;
+  const items = [
+    { label:"חלבון",   val:totals.protein, goal:goals?.protein },
+    { label:"פחמימות", val:totals.carbs,   goal:goals?.carbs },
+    { label:"שומן",    val:totals.fat,     goal:goals?.fat },
+  ];
   return (
-    <div style={{ position:"relative", width:200, height:200 }}>
-      <svg viewBox="0 0 200 200" width="200" height="200" style={{ transform:"rotate(-90deg)" }}>
-        <defs>
-          <linearGradient id="plateGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor={T.coral}/><stop offset="100%" stopColor={T.violet}/>
-          </linearGradient>
-        </defs>
-        {/* outer track + progress */}
-        <circle cx="100" cy="100" r={R_OUT} fill="none" stroke={T.border} strokeWidth="14"/>
-        <circle cx="100" cy="100" r={R_OUT} fill="none" stroke="url(#plateGrad)" strokeWidth="14"
-          strokeLinecap="round" strokeDasharray={`${outFill} ${C_OUT-outFill}`}/>
-        {/* inner track */}
-        <circle cx="100" cy="100" r={R_IN} fill="none" stroke={T.ringTrack} strokeWidth="12"/>
-        {/* inner macro arcs */}
-        {segs.map((s,i)=>{
-          const el = (
-            <circle key={i} cx="100" cy="100" r={R_IN} fill="none" stroke={s.color} strokeWidth="12"
-              strokeLinecap="butt"
-              strokeDasharray={`${Math.max(s.len-1.5,0)} ${C_IN-Math.max(s.len-1.5,0)}`}
-              strokeDashoffset={-acc}/>
-          );
-          acc += s.len; return el;
-        })}
-      </svg>
-      {/* דירוג בריאות היום — בפינה השמאלית העליונה של כרטיס הקלוריות */}
-      <div style={{ position:"absolute", top:0, left:0 }}><Stars value={health} size={15}/></div>
-      <div style={{ position:"absolute", inset:0, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center" }}>
-        <span style={{ fontSize:34, fontWeight:700, color:T.ink, lineHeight:1 }}>{consumed}</span>
-        <span style={{ fontSize:12, color:T.text3, marginTop:2 }}>מתוך {goal} קק״ל</span>
+    <div style={{ width:"100%", background:T.limeSoft, borderRadius:30, padding:18, boxSizing:"border-box",
+      display:"flex", flexDirection:"column", gap:14 }}>
+      <div style={{ display:"flex", alignItems:"center", gap:14 }}>
+        <div style={{ position:"relative", width:120, height:120, flexShrink:0 }}>
+          <svg viewBox="0 0 120 120" width="120" height="120" style={{ transform:"rotate(-90deg)" }}
+            role="img" aria-label={`${consumed} מתוך ${g} קלוריות`}>
+            <circle cx="60" cy="60" r={R} fill={T.limeTrack} stroke={T.ringTrack} strokeWidth="9"/>
+            <circle cx="60" cy="60" r={R} fill="none" stroke={over ? T.over : T.gradPrimary} strokeWidth="9"
+              strokeLinecap="round" strokeDasharray={`${fill} ${C-fill}`}/>
+          </svg>
+          <div style={{ position:"absolute", inset:0, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center" }}>
+            <span style={{ fontFamily:RF, fontSize:24, color:T.ink, lineHeight:1 }}>{consumed.toLocaleString("he-IL")}</span>
+            <span style={{ fontSize:11, color:T.limeText, marginTop:3 }}>מתוך {g.toLocaleString("he-IL")} קק״ל</span>
+          </div>
+        </div>
+        <div style={{ flex:1, minWidth:0, display:"grid", gridTemplateColumns:"repeat(3, minmax(0, 1fr))", gap:6 }}>
+          {items.map(it=>(
+            <div key={it.label} style={{ minWidth:0 }}>
+              <div style={{ fontFamily:RF, fontSize:22, color:T.ink, lineHeight:1.1 }}>{Math.round(it.val||0)}</div>
+              <div style={{ fontSize:12, color:T.limeText }}>/{it.goal||0} ג׳</div>
+              <div style={{ fontSize:13, color:T.limeText, fontWeight:500, marginTop:2 }}>{it.label}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:8,
+        background:"rgba(255,255,255,.65)", borderRadius:999, padding:"8px 14px" }}>
+        <span style={{ fontSize:14, fontWeight:600, color: over ? T.over : T.gradPrimary }}>
+          {over ? `עברת את היעד ב-${Math.abs(remaining).toLocaleString("he-IL")} קק״ל`
+                : `נותרו לך ${Math.max(remaining,0).toLocaleString("he-IL")} קק״ל היום`}
+        </span>
+        <Stars value={health} size={14}/>
       </div>
     </div>
   );
@@ -340,12 +353,12 @@ function Bars({ totals, goal, health }) {
   const tap = (k)=>{ if (k && k!=="none") setSel(v=>v===k?null:k); };
 
   return (
-    <div style={{ width:"100%", maxWidth:360, background:T.surface, borderRadius:20, padding:"18px 18px 16px", boxShadow:T.shCard }}>
+    <div style={{ width:"100%", boxSizing:"border-box", background:T.limeSoft, borderRadius:30, padding:"18px 18px 16px" }}>
       <div style={{ display:"flex", alignItems:"flex-start", justifyContent:"space-between", gap:10 }}>
         <div style={{ minWidth:0 }}>
-          <p style={{ margin:0, fontSize:13, color:T.text3 }}>{over ? "מעל היעד" : "נותרו היום"}</p>
+          <p style={{ margin:0, fontSize:13, color:T.limeText }}>{over ? "מעל היעד" : "נותרו היום"}</p>
           <p style={{ margin:"4px 0 0", display:"flex", alignItems:"baseline", gap:6 }}>
-            <span style={{ fontSize:42, fontWeight:700, color:over?T.over:T.ink, lineHeight:1, letterSpacing:"-0.5px" }}>
+            <span style={{ fontFamily:RF, fontSize:44, color:over?T.over:T.ink, lineHeight:1 }}>
               {(over ? consumed-g : remaining).toLocaleString("he-IL")}
             </span>
             <span style={{ fontSize:15, fontWeight:500, color:T.text3 }}>קק״ל</span>
@@ -356,7 +369,7 @@ function Bars({ totals, goal, health }) {
       </div>
 
       {/* פס המקטעים — כל צבע ניתן ללחיצה לפירוט מספרי */}
-      <div style={{ display:"flex", height:22, borderRadius:999, overflow:"hidden", background:T.border, marginTop:14 }}>
+      <div style={{ display:"flex", height:22, borderRadius:999, overflow:"hidden", background:T.surface, marginTop:14 }}>
         {segs.map((s,i)=>(
           <button key={s.key||i} onClick={()=>tap(s.key)} aria-label={s.label||""}
             style={{ width:`${consumedPct*s.w}%`, height:"100%", background:s.color, border:"none", padding:0,
@@ -372,7 +385,7 @@ function Bars({ totals, goal, health }) {
           {selected.label}: {selected.grams.toLocaleString("he-IL")} ג׳ · {selected.cals.toLocaleString("he-IL")} קק״ל
         </p>
       ) : (
-        <p style={{ margin:"10px 0 0", fontSize:12, color:T.text3 }}>
+        <p style={{ margin:"10px 0 0", fontSize:12, color:T.limeText }}>
           {over ? `מתוך ${g.toLocaleString("he-IL")} קק״ל · ${consumed.toLocaleString("he-IL")} נצרכו`
                 : `${consumed.toLocaleString("he-IL")} מתוך ${g.toLocaleString("he-IL")} קק״ל`}
           {mSum > 0 && <> · הקישי על צבע לפירוט</>}
@@ -383,19 +396,7 @@ function Bars({ totals, goal, health }) {
 }
 
 // כיתוב הקלוריות שנותרו — בין התרשים לכוכבים
-function RemainingCaption({ totals, goal }) {
-  const consumed = Math.round(totals.calories || 0);
-  const g = Math.round(goal || 0);
-  const remaining = g - consumed;
-  const over = g > 0 && remaining < 0;
-  return (
-    <p style={{ margin:0, fontSize:14, fontWeight:500, color: over ? T.over : T.text2 }}>
-      {over
-        ? `עברת את היעד ב-${Math.abs(remaining).toLocaleString("he-IL")} קק״ל`
-        : `נותרו לך ${Math.max(remaining,0).toLocaleString("he-IL")} קק״ל היום`}
-    </p>
-  );
-}
+function RemainingCaption() { return null; }
 
 function Stars({ value, size=18, onChange }) {
   const full = Math.round(value||0);
@@ -414,43 +415,34 @@ function Stars({ value, size=18, onChange }) {
 function CupButton({ filled, onClick, label }) {
   return (
     <button type="button" onClick={onClick} aria-label={label} aria-pressed={filled}
-      style={{ background:"none", border:"none", padding:0, cursor:"pointer", lineHeight:0,
-        WebkitTapHighlightColor:"transparent" }}>
-      <svg width="24" height="30" viewBox="0 0 24 30" aria-hidden="true" style={{ display:"block" }}>
-        <path d="M5 5.2h14l-1.55 19.4a2.4 2.4 0 0 1-2.4 2.2h-6.1a2.4 2.4 0 0 1-2.4-2.2z"
-          fill={filled ? "url(#cupWater)" : T.waterSoft}
-          stroke={filled ? T.water : T.waterEdge} strokeWidth="1.6" strokeLinejoin="round"/>
-        <path d="M4.1 5.2h15.8" stroke={filled ? T.water : T.waterEdge} strokeWidth="1.6" strokeLinecap="round"/>
-        {filled && <path d="M6.7 9.2h10.6" stroke="#fff" strokeOpacity="0.5" strokeWidth="1.5" strokeLinecap="round"/>}
-      </svg>
-    </button>
+      style={{ width:34, height:40, padding:0, cursor:"pointer", WebkitTapHighlightColor:"transparent",
+        border:"none", borderRadius:"10px 10px 14px 14px",
+        background: filled ? T.water : T.waterSoft,
+        boxShadow: filled ? "inset 0 -12px 0 rgba(255,255,255,.18)" : `inset 0 0 0 1.5px ${T.waterEdge}` }}/>
   );
 }
 
-// מעקב שתייה יומי — מספר הכוסות שהוגדר בהגדרות (ברירת מחדל 8)
 function WaterCups({ count, goal, onSet }) {
   const g = Math.min(MAX_WATER_CUPS, Math.max(1, goal || DEFAULT_WATER_CUPS));
   const c = Math.min(Math.max(count || 0, 0), g);
   return (
-    <div style={{ width:"100%", display:"flex", flexDirection:"column", alignItems:"center", gap:9 }}>
-      <svg width="0" height="0" style={{ position:"absolute" }} aria-hidden="true">
-        <defs>
-          <linearGradient id="cupWater" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={T.water} stopOpacity="0.7"/>
-            <stop offset="100%" stopColor={T.water}/>
-          </linearGradient>
-        </defs>
-      </svg>
-      <div style={{ display:"flex", flexWrap:"wrap", justifyContent:"center", gap:7, maxWidth:340 }}>
+    <div style={{ width:"100%", boxSizing:"border-box", background:T.waterCard, borderRadius:28, padding:"14px 16px",
+      display:"flex", flexDirection:"column", gap:12 }}>
+      <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:8, flexWrap:"wrap" }}>
+        <span style={{ display:"flex", alignItems:"center", gap:7, fontSize:15, fontWeight:600, color:T.waterText }}>
+          <Droplet size={17}/> שתייה
+        </span>
+        <span style={{ fontSize:12.5, color:T.waterText }}>
+          <span style={{ fontFamily:RF, fontSize:16 }}>{c}/{g}</span> כוסות · {(c*CUP_ML).toLocaleString("he-IL")} מתוך {(g*CUP_ML).toLocaleString("he-IL")} מ״ל
+        </span>
+      </div>
+      <div style={{ display:"flex", flexWrap:"wrap", justifyContent: g<=8 ? "space-between" : "flex-start", gap:7 }}>
         {Array.from({ length:g }, (_,i)=>(
           <CupButton key={i} filled={i < c}
             onClick={()=> onSet && onSet(i+1 === c ? i : i+1)}
             label={`כוס מים ${i+1} מתוך ${g}`}/>
         ))}
       </div>
-      <p style={{ margin:0, fontSize:12, color:T.text3 }}>
-        {c}/{g} כוסות · {(c*CUP_ML).toLocaleString("he-IL")} מתוך {(g*CUP_ML).toLocaleString("he-IL")} מ״ל
-      </p>
     </div>
   );
 }
@@ -467,22 +459,27 @@ function MacroGoalInput({ color, label, value, onChange }) {
 
 function MacroLegend({ totals, goals }) {
   const items = [
-    { label:"חלבון",   color:T.protein, val:totals.protein, goal:goals?.protein },
-    { label:"פחמימות", color:T.carbs,   val:totals.carbs,   goal:goals?.carbs },
-    { label:"שומן",    color:T.fat,     val:totals.fat,     goal:goals?.fat },
+    { label:"חלבון",   color:T.protein, tint:T.proteinL, text:T.proteinT, val:totals.protein, goal:goals?.protein },
+    { label:"פחמימות", color:T.carbs,   tint:T.carbsL,   text:T.carbsT,   val:totals.carbs,   goal:goals?.carbs },
+    { label:"שומן",    color:T.fat,     tint:T.fatL,     text:T.fatT,     val:totals.fat,     goal:goals?.fat },
   ];
-  // שורה קומפקטית בתוך מסגרת לבנה עם ריווח
   return (
-    <div style={{ width:"100%", background:T.surface, borderRadius:14, padding:"11px 12px", boxShadow:T.shCard }}>
-      <div style={{ display:"flex", justifyContent:"center", flexWrap:"wrap", gap:"6px 12px" }}>
-        {items.map(it=>(
-          <span key={it.label} style={{ display:"inline-flex", alignItems:"center", gap:5, fontSize:12.5 }}>
-            <span style={{ width:7, height:7, borderRadius:"50%", background:it.color }}/>
-            <span style={{ fontWeight:500, color:it.color }}>{it.label}</span>
-            <span style={{ fontWeight:500, color:T.ink }}>{Math.round(it.val)}<span style={{ color:T.text3, fontWeight:400 }}>/{it.goal||0}</span></span>
-          </span>
-        ))}
-      </div>
+    <div style={{ width:"100%", display:"grid", gridTemplateColumns:"repeat(3, minmax(0, 1fr))", gap:8 }}>
+      {items.map(it=>{
+        const pct = it.goal ? Math.min((it.val||0)/it.goal, 1)*100 : 0;
+        return (
+          <div key={it.label} style={{ border:`1px solid ${T.border}`, borderRadius:22, padding:12, background:T.surface, minWidth:0 }}>
+            <div style={{ fontSize:12, fontWeight:600, color:it.text }}>{it.label}</div>
+            <div style={{ marginTop:4 }}>
+              <span style={{ fontFamily:RF, fontSize:20, color:T.ink }}>{Math.round(it.val||0)}</span>
+              <span style={{ fontSize:11.5, color:T.text3 }}> /{it.goal||0} ג׳</span>
+            </div>
+            <div style={{ height:6, borderRadius:9, background:it.tint, marginTop:8, overflow:"hidden" }}>
+              <div style={{ width:`${pct}%`, height:"100%", borderRadius:9, background:it.color }}/>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -490,44 +487,65 @@ function MacroLegend({ totals, goals }) {
 // ============================================================
 //  MEAL CARD
 // ============================================================
+function MacroCols({ n }) {
+  const cols = [
+    { label:"חלבון", color:T.protein, v:Math.round(n.protein||0) },
+    { label:"פחמימות", color:T.carbs, v:Math.round(n.carbs||0) },
+    { label:"שומן", color:T.fat, v:Math.round(n.fat||0) },
+  ];
+  const max = Math.max(1, ...cols.map(c=>c.v));
+  return (
+    <div style={{ display:"grid", gridTemplateColumns:"repeat(3, minmax(0, 1fr))", gap:8 }}>
+      {cols.map(c=>(
+        <div key={c.label} style={{ display:"flex", alignItems:"stretch", gap:8, minWidth:0 }}>
+          <span style={{ width:4, borderRadius:4, background:T.soft, position:"relative", overflow:"hidden", flexShrink:0 }}>
+            <span style={{ position:"absolute", bottom:0, left:0, right:0, height:`${Math.max(c.v/max*100, 12)}%`, background:c.color, borderRadius:4 }}/>
+          </span>
+          <span style={{ minWidth:0 }}>
+            <span style={{ display:"block", fontFamily:RF, fontSize:15, color:T.ink }}>{c.v} ג׳</span>
+            <span style={{ display:"block", fontSize:12, color:T.text3 }}>{c.label}</span>
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const circleBtn = (bg)=>({ width:36, height:36, borderRadius:"50%", border:"none", background:bg,
+  display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", flexShrink:0, padding:0 });
+
 function MealCard({ meal, onDelete, onEdit, onClick }) {
   const type = MEAL_TYPES[meal.type] || MEAL_TYPES.snack;
   const n = meal.nutrition || {};
   return (
-    <div onClick={onClick} style={{ background:T.surface, borderRadius:20, padding:14, boxShadow:T.shRaised,
-      display:"flex", alignItems:"center", gap:13, marginBottom:11, cursor:onClick?"pointer":"default" }}>
-      <div style={{ width:46, height:46, borderRadius:15, background:T.gradWarm, display:"flex",
-        alignItems:"center", justifyContent:"center", fontSize:22, flexShrink:0,
-        boxShadow:T.shWarm }}>{meal.emoji || type.emoji}</div>
-      <div style={{ flex:1, minWidth:0 }}>
-        <div style={{ display:"flex", alignItems:"center", gap:6, minWidth:0 }}>
-          <p style={{ margin:0, fontSize:15, fontWeight:500, color:T.ink, minWidth:0,
-            whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{meal.name}</p>
-          {n.health ? <span style={{ flexShrink:0, display:"inline-flex" }}><Stars value={n.health} size={12}/></span> : null}
+    <div onClick={onClick} style={{ background:T.surface, border:`1px solid ${T.border}`, borderRadius:26,
+      padding:"14px 16px 16px", display:"flex", flexDirection:"column", gap:14, marginBottom:10,
+      cursor:onClick?"pointer":"default" }}>
+      <div style={{ display:"flex", alignItems:"center", gap:12 }}>
+        <span style={{ fontSize:38, lineHeight:1, flexShrink:0 }}>{meal.emoji || type.emoji}</span>
+        <div style={{ flex:1, minWidth:0 }}>
+          <p style={{ margin:0, fontFamily:RF, fontSize:16.5, color:T.ink, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{meal.name}</p>
+          <div style={{ display:"flex", alignItems:"center", gap:6, marginTop:4, fontSize:13, color:T.text3 }}>
+            <Flame size={14} color="#F08A3C"/>{Math.round(n.calories||0)} קק״ל
+            {n.health ? <><span style={{ width:3, height:3, borderRadius:"50%", background:T.text3, opacity:.6 }}/><Stars value={n.health} size={12}/></> : null}
+          </div>
         </div>
-        <p style={{ margin:"3px 0 0", fontSize:12, color:T.text3, whiteSpace:"nowrap",
-          overflow:"hidden", textOverflow:"ellipsis" }}>
-          חלבון {Math.round(n.protein||0)}ג׳ · פחמימות {Math.round(n.carbs||0)}ג׳ · שומן {Math.round(n.fat||0)}ג׳
-        </p>
+        {(onEdit || onDelete) && (
+          <div style={{ display:"flex", gap:6, flexShrink:0 }}>
+            {onEdit && (
+              <button onClick={(e)=>{ e.stopPropagation(); onEdit(); }} aria-label="עריכה" style={circleBtn(T.soft)}>
+                <Pencil size={15} color={T.text2}/>
+              </button>
+            )}
+            {onDelete && (
+              <button onClick={(e)=>{ e.stopPropagation(); onDelete(); }} aria-label="מחיקה" style={circleBtn(T.soft)}>
+                <Trash2 size={15} color={T.text2}/>
+              </button>
+            )}
+          </div>
+        )}
       </div>
-      <div style={{ textAlign:"left", flexShrink:0 }}>
-        <p style={{ margin:0, fontSize:16, fontWeight:500, color:T.ink }}>{Math.round(n.calories||0)}</p>
-        <p style={{ margin:"1px 0 0", fontSize:10, color:T.text3 }}>קק״ל</p>
-      </div>
-      {(onEdit || onDelete) && (
-        <div style={{ display:"flex", gap:2, flexShrink:0 }}>
-          {onEdit && (
-            <button onClick={(e)=>{ e.stopPropagation(); onEdit(); }} aria-label="עריכה" style={iconBtn}>
-              <Pencil size={16} color={T.text3}/>
-            </button>
-          )}
-          {onDelete && (
-            <button onClick={(e)=>{ e.stopPropagation(); onDelete(); }} aria-label="מחיקה" style={iconBtn}>
-              <Trash2 size={16} color={T.text3}/>
-            </button>
-          )}
-        </div>
-      )}
+      <MacroCols n={n}/>
     </div>
   );
 }
@@ -563,19 +581,14 @@ function MealDetailsModal({ meal, onClose, onEdit, onCopy, aiConfig, onTipUpdate
     <div style={overlay} onClick={onClose} onTouchMove={blockBackdropScroll}>
       <div style={sheet} onClick={e=>e.stopPropagation()}>
         <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:6 }}>
-          <h3 style={{ margin:0, fontSize:19, fontWeight:700, color:T.ink }}>פרטי הארוחה</h3>
+          <h3 style={{ margin:0, fontFamily:RF, fontSize:21, fontWeight:400, color:T.ink }}>פרטי הארוחה</h3>
           <button onClick={onClose} aria-label="סגירה" style={closeBtn}><X size={22} color={T.text2}/></button>
         </div>
 
         <div style={{ overflowY:"auto", flex:1, minHeight:0, overscrollBehavior:"contain", paddingLeft:2, marginTop:14 }}>
-          <div style={{ background:T.gradPrimary, borderRadius:22, padding:18, color:"#fff",
-            boxShadow:T.shGlow, marginBottom:16 }}>
-            <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-              <span style={{ fontSize:30 }}>{meal.emoji || type.emoji}</span>
-              <div style={{ flex:1, minWidth:0 }}>
-                {editingName ? (
+          <ResultCard meal={meal} nameSlot={<div>{editingName ? (
                   <form onSubmit={e=>{ e.preventDefault(); const name=draftName.trim(); if (!name) return; onRename(name); setEditingName(false); }}>
-                    <label htmlFor="meal-name-edit" style={{ display:"block", fontSize:12, marginBottom:6 }}>שם הארוחה</label>
+                    <label htmlFor="meal-name-edit" style={{ display:"block", fontSize:12, marginBottom:6, color:T.limeText }}>שם הארוחה</label>
                     <input id="meal-name-edit" autoFocus value={draftName}
                       onChange={e=>setDraftName(e.target.value)}
                       onKeyDown={e=>{ if(e.key==="Escape") { e.preventDefault(); setEditingName(false); } }}
@@ -589,28 +602,13 @@ function MealDetailsModal({ meal, onClose, onEdit, onCopy, aiConfig, onTipUpdate
                   </form>
                 ) : (
                   <div style={{ display:"flex", alignItems:"center", gap:6 }}>
-                    <p style={{ margin:0, fontSize:17, fontWeight:500, minWidth:0, overflowWrap:"anywhere" }}>{meal.name}</p>
+                    <p style={{ margin:0, fontFamily:RF, fontSize:18, minWidth:0, overflowWrap:"anywhere" }}>{meal.name}</p>
                     {onRename && <button onClick={()=>{ setDraftName(meal.name || ""); setEditingName(true); }}
-                      aria-label="שינוי שם הארוחה" style={{ ...iconBtn, flexShrink:0, color:"#fff", width:44, height:44 }}>
+                      aria-label="שינוי שם הארוחה" style={{ ...circleBtn(T.surface), width:40, height:40, color:T.gradPrimary }}>
                       <Pencil size={17}/>
                     </button>}
                   </div>
-                )}
-                <p style={{ margin:"2px 0 0", fontSize:12, opacity:.9 }}>{type.label}</p>
-              </div>
-            </div>
-            <div style={{ display:"flex", justifyContent:"space-between", marginTop:16, textAlign:"center" }}>
-              {[["calories","קק״ל"],["protein","חלבון"],["carbs","פחמ׳"],["fat","שומן"]].map(([k,l])=>(
-                <div key={k}>
-                  <p style={{ margin:0, fontSize:20, fontWeight:700 }}>{Math.round(n[k]||0)}</p>
-                  <p style={{ margin:"2px 0 0", fontSize:11, opacity:.9 }}>{l}</p>
-                </div>
-              ))}
-            </div>
-            <div style={{ display:"flex", justifyContent:"center", marginTop:14 }}>
-              <Stars value={n.health}/>
-            </div>
-          </div>
+                )}</div>}/>
 
           {meal.source==="manual" && !tipChecked ? (
             <div style={{ ...card2, marginBottom:16, background:T.carbsL, border:`1px solid ${T.carbs}` }}>
@@ -636,8 +634,8 @@ function MealDetailsModal({ meal, onClose, onEdit, onCopy, aiConfig, onTipUpdate
             <div onClick={()=>setTipExpanded(v=>!v)} role="button" tabIndex={0}
               onKeyDown={e=>{ if(e.key==="Enter"||e.key===" ") { e.preventDefault(); setTipExpanded(v=>!v); } }}
               style={{ ...card2, marginBottom:16, display:"flex", alignItems:tipExpanded?"flex-start":"center", gap:10,
-              background: meal.tipGood ? T.proteinL : T.carbsL, cursor:"pointer",
-              border:`1px solid ${meal.tipGood ? T.protein : T.carbs}` }}>
+              background: meal.tipGood ? T.good : T.carbsL, cursor:"pointer",
+              border:`1px solid ${meal.tipGood ? T.gradPrimary : T.carbs}` }}>
               <span style={{ fontSize:20, flexShrink:0 }}>{meal.tipGood ? "🎉" : "💡"}</span>
               <span style={{ flex:1, minWidth:0, fontSize:13.5, fontWeight:500, color:T.ink,
                 whiteSpace: tipExpanded ? "normal" : "nowrap", overflow:"hidden",
@@ -1424,7 +1422,7 @@ function AddMealModal({ onClose, onAddToDay, onSaveMeal, savedMeals, initialMeal
               <button onClick={()=>{ setShowPicker(false); setPickedId(null); }} aria-label="חזרה" style={iconBtn}>
                 <ArrowRight size={20} color={T.text2}/>
               </button>
-              <h3 style={{ margin:0, fontSize:19, fontWeight:700, color:T.ink }}>טעינת ארוחה שמורה</h3>
+              <h3 style={{ margin:0, fontFamily:RF, fontSize:21, fontWeight:400, color:T.ink }}>טעינת ארוחה שמורה</h3>
             </div>
             <button onClick={requestClose} aria-label="סגירה" style={closeBtn}><X size={22} color={T.text2}/></button>
           </div>
@@ -1480,7 +1478,7 @@ function AddMealModal({ onClose, onAddToDay, onSaveMeal, savedMeals, initialMeal
                 <ArrowRight size={20} color={T.text2}/>
               </button>
             )}
-            <h3 style={{ margin:0, fontSize:19, fontWeight:700, color:T.ink }}>
+            <h3 style={{ margin:0, fontFamily:RF, fontSize:21, fontWeight:400, color:T.ink }}>
               {step===1?(isEdit?(isSavedEdit?"עריכת ארוחה שמורה":"עריכת ארוחה"):"הוספת ארוחה"):step===2?"בחירת מקור הערכים":"אישור והוספה"}
             </h3>
           </div>
@@ -1545,8 +1543,8 @@ function AddMealModal({ onClose, onAddToDay, onSaveMeal, savedMeals, initialMeal
                 const Ic = MEAL_TYPES[t].icon, active = meal.type===t;
                 return (
                   <button key={t} onClick={()=>setField("type",t)} style={{
-                    ...typeBtn, ...(active?{ background:T.gradPrimary, color:"#fff", border:"1.5px solid transparent", boxShadow:T.shGlow }:{}) }}>
-                    <Ic size={18}/><span style={{ fontSize:11 }}>{MEAL_TYPES[t].label.replace("ארוחת ","")}</span>
+                    ...typeBtn, ...(active?{ background:T.gradPrimary, color:"#fff", border:"1px solid transparent", fontWeight:600 }:{}) }}>
+                    <Ic size={20}/><span style={{ fontSize:12.5 }}>{MEAL_TYPES[t].label.replace("ארוחת ","")}</span>
                   </button>
                 );
               })}
@@ -1612,9 +1610,8 @@ function AddMealModal({ onClose, onAddToDay, onSaveMeal, savedMeals, initialMeal
 
               {/* כפתור ההעתקה — במרכז העניין */}
               <button onClick={copyPrompt}
-                style={{ ...primaryBtn, width:"100%", padding:"15px 20px", fontSize:16,
-                  ...(copied ? { background:"linear-gradient(135deg,#0E9E76,#12B98A)",
-                    boxShadow:"0 14px 34px rgba(14,158,118,.34)" } : {}) }}>
+                style={{ ...primaryBtn, width:"100%", padding:"15px 20px", fontSize:16, background:T.limeSoft, color:T.ink, boxShadow:"none",
+                  ...(copied ? { background:T.good, color:T.gradPrimary } : {}) }}>
                 {copied ? <><Check size={19}/> הועתק ללוח</> : <><Copy size={19}/> העתקת הבקשה</>}
               </button>
 
@@ -1676,25 +1673,7 @@ function AddMealModal({ onClose, onAddToDay, onSaveMeal, savedMeals, initialMeal
                 שינית רכיבים — כדאי לוודא שהערכים מהאריזה עדיין מתאימים.
               </div>
             )}
-            <div style={{ background:T.gradPrimary, borderRadius:22, padding:18, color:"#fff",
-              boxShadow:T.shGlow, marginBottom:16 }}>
-              <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-                <span style={{ fontSize:30 }}>{meal.emoji || mealType(meal.type).emoji}</span>
-                <div><p style={{ margin:0, fontSize:17, fontWeight:500 }}>{meal.name}</p>
-                <p style={{ margin:"2px 0 0", fontSize:12, opacity:.9 }}>{mealType(meal.type).label}</p></div>
-              </div>
-              <div style={{ display:"flex", justifyContent:"space-between", marginTop:16, textAlign:"center" }}>
-                {[["calories","קק״ל"],["protein","חלבון"],["carbs","פחמ׳"],["fat","שומן"]].map(([k,l])=>(
-                  <div key={k}>
-                    <p style={{ margin:0, fontSize:20, fontWeight:700 }}>{Math.round(meal.nutrition[k])}</p>
-                    <p style={{ margin:"2px 0 0", fontSize:11, opacity:.9 }}>{l}</p>
-                  </div>
-                ))}
-              </div>
-              <div style={{ display:"flex", justifyContent:"center", marginTop:14 }}>
-                <Stars value={meal.nutrition.health}/>
-              </div>
-            </div>
+            <ResultCard meal={meal}/>
 
             {meal.source==="manual" && !isTipChecked(meal) && (
               <div style={{ ...card2, marginBottom:16, background:T.carbsL, border:`1px solid ${T.carbs}` }}>
@@ -1716,8 +1695,8 @@ function AddMealModal({ onClose, onAddToDay, onSaveMeal, savedMeals, initialMeal
             )}
             {meal.source==="manual" && isTipChecked(meal) && (meal.tip||"").trim() && (
               <div style={{ ...card2, marginBottom:16, display:"flex", alignItems:"center", gap:10,
-                background: meal.tipGood ? T.proteinL : T.carbsL,
-                border:`1px solid ${meal.tipGood ? T.protein : T.carbs}` }}>
+                background: meal.tipGood ? T.good : T.carbsL,
+                border:`1px solid ${meal.tipGood ? T.gradPrimary : T.carbs}` }}>
                 <span style={{ fontSize:20, flexShrink:0 }}>{meal.tipGood ? "🎉" : "💡"}</span>
                 <span style={{ flex:1, minWidth:0, fontSize:13.5, fontWeight:500, color:T.ink }}>{meal.tip}</span>
               </div>
@@ -1781,12 +1760,44 @@ function AddMealModal({ onClose, onAddToDay, onSaveMeal, savedMeals, initialMeal
 }
 
 function StepDots({ step }) {
+  const labels = ["רכיבים","ערכים","אישור"];
   return (
-    <div style={{ display:"flex", gap:6, marginTop:2 }}>
-      {[1,2,3].map(s=>(
-        <div key={s} style={{ height:4, flex:1, borderRadius:4,
-          background: s<=step ? T.gradPrimary : T.border }}/>
-      ))}
+    <div style={{ display:"flex", background:T.soft, borderRadius:999, padding:4, gap:4, marginTop:4 }}>
+      {labels.map((l,i)=>{
+        const k=i+1, on=k===step, done=k<step;
+        return (
+          <span key={k} aria-current={on ? "step" : undefined}
+            style={{ flex:1, textAlign:"center", borderRadius:999, padding:"7px 4px", fontSize:12.5,
+              fontWeight: on||done ? 600 : 500,
+              background: on ? T.gradPrimary : (done ? T.limeSoft : "transparent"),
+              color: on ? "#fff" : (done ? T.limeText : T.text3) }}>{k} · {l}</span>
+        );
+      })}
+    </div>
+  );
+}
+
+function ResultCard({ meal, nameSlot }) {
+  const n = meal.nutrition || {};
+  const type = mealType(meal.type);
+  return (
+    <div style={{ background:T.limeSoft, borderRadius:30, padding:18, marginBottom:16, display:"flex", flexDirection:"column", gap:16 }}>
+      <div style={{ display:"flex", alignItems:"center", gap:12 }}>
+        <span style={{ width:60, height:60, borderRadius:"50%", background:T.surface, display:"flex", alignItems:"center", justifyContent:"center", fontSize:32, flexShrink:0 }}>{meal.emoji || type.emoji}</span>
+        <div style={{ flex:1, minWidth:0, color:T.ink }}>
+          {nameSlot || <p style={{ margin:0, fontFamily:RF, fontSize:18, overflowWrap:"anywhere" }}>{meal.name}</p>}
+          <div style={{ display:"flex", alignItems:"center", gap:6, marginTop:3, fontSize:13, color:T.limeText }}>
+            {type.label}{n.health ? <> · <Stars value={n.health} size={13}/></> : null}
+          </div>
+        </div>
+      </div>
+      <div style={{ background:T.surface, borderRadius:22, padding:14, display:"flex", alignItems:"center", gap:12 }}>
+        <div style={{ textAlign:"center", paddingLeft:12, borderLeft:`1px solid ${T.border}`, flexShrink:0 }}>
+          <div style={{ fontFamily:RF, fontSize:26, color:T.gradPrimary, lineHeight:1.1 }}>{Math.round(n.calories||0)}</div>
+          <div style={{ fontSize:12, color:T.text3 }}>קק״ל</div>
+        </div>
+        <div style={{ flex:1, minWidth:0 }}><MacroCols n={n}/></div>
+      </div>
     </div>
   );
 }
@@ -1799,20 +1810,19 @@ function WeekStrip({ date, setDate }) {
   const days = Array.from({ length:7 }, (_,i)=>addDays(start,i));
   const todayK = key(new Date());
   return (
-    <div style={{ display:"flex", background:T.border, borderRadius:16, padding:4, gap:2 }}>
+    <div style={{ display:"grid", gridTemplateColumns:"repeat(7, minmax(0, 1fr))", gap:6 }}>
       {days.map((d,i)=>{
         const sel = isSameDay(d, date);
         const isToday = key(d) === todayK;
         return (
-          <button key={i} onClick={()=>setDate(d)}
-            style={{ flex:1, display:"flex", flexDirection:"column", alignItems:"center", gap:3,
-              border:"none", padding:"7px 0", borderRadius:12, cursor:"pointer",
-              background: sel ? T.surface : "transparent",
-              boxShadow: sel ? "0 2px 8px rgba(0,0,0,.12)" : "none",
+          <button key={i} onClick={()=>setDate(d)} aria-pressed={sel}
+            style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:4,
+              border:"none", padding:"10px 0", borderRadius:999, cursor:"pointer",
+              background: sel ? T.gradPrimary : T.soft,
+              boxShadow: !sel && isToday ? `inset 0 0 0 1.5px ${T.gradPrimary}` : "none",
               transition:"background .15s ease" }}>
-            <span style={{ fontSize:11, fontWeight:500, color: sel ? T.text2 : T.text3 }}>{HE_DAYS_SHORT[i]}</span>
-            <span style={{ fontSize:16, fontWeight: sel ? 700 : 500, lineHeight:1,
-              color: sel ? T.ink : (isToday ? T.violet : T.text2) }}>{d.getDate()}</span>
+            <span style={{ fontSize:11, color: sel ? "#fff" : T.text3 }}>{HE_DAYS_SHORT[i]}</span>
+            <span style={{ fontFamily:RF, fontSize:17, lineHeight:1, color: sel ? "#fff" : T.text2 }}>{d.getDate()}</span>
           </button>
         );
       })}
@@ -1829,54 +1839,61 @@ function DailyView({ date, setDate, day, user, goals, onAdd, onDeleteMeal, onVie
   const hasMeals = meals.length > 0;
   const waterGoal = Math.min(MAX_WATER_CUPS, Math.max(1, user.waterCups || DEFAULT_WATER_CUPS));
   const waterCount = Math.min(Math.max(day?.water || 0, 0), waterGoal);
+  const isToday = isSameDay(date, new Date());
 
   return (
-    <div style={{ padding:"0 18px 120px" }}>
-      {/* date nav: month + week arrows, then the week strip */}
-      <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"10px 2px 8px" }}>
-        <button onClick={()=>setDate(addDays(date,-7))} style={iconBtn}><ChevronRight size={20} color={T.text2}/></button>
-        <span style={{ fontSize:14, fontWeight:500, color:T.text2 }}>{HE_MONTHS[date.getMonth()]} {date.getFullYear()}</span>
-        <button onClick={()=>setDate(addDays(date,7))} style={iconBtn}><ChevronLeft size={20} color={T.text2}/></button>
+    <div style={{ padding:"14px 18px 120px" }}>
+      <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:10, marginBottom:12 }}>
+        <div style={{ display:"flex", alignItems:"center", gap:10, background:T.soft, borderRadius:999, padding:"7px 16px 7px 8px", minWidth:0 }}>
+          <span style={{ width:36, height:36, borderRadius:"50%", background:T.surface, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+            <CalendarDays size={18} color={T.gradPrimary}/>
+          </span>
+          <span style={{ minWidth:0 }}>
+            <span style={{ display:"block", fontSize:12, color:T.text3 }}>{isToday ? "היום · " : ""}{HE_DAYS[date.getDay()]}, {date.getDate()}</span>
+            <span style={{ display:"block", fontFamily:RF, fontSize:17, color:T.ink }}>{HE_MONTHS[date.getMonth()]} {date.getFullYear()}</span>
+          </span>
+        </div>
+        <div style={{ display:"flex", gap:8 }}>
+          <button onClick={()=>setDate(addDays(date,-7))} aria-label="שבוע קודם" style={{ ...circleBtn(T.soft), width:44, height:44 }}><ChevronRight size={20} color={T.text2}/></button>
+          <button onClick={()=>setDate(addDays(date,7))} aria-label="שבוע הבא" style={{ ...circleBtn(T.soft), width:44, height:44 }}><ChevronLeft size={20} color={T.text2}/></button>
+        </div>
       </div>
       <WeekStrip date={date} setDate={setDate}/>
 
-      {/* the plate / bars */}
-      <div style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:12, padding:"12px 0 18px" }}>
+      <div style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:12, padding:"14px 0 18px" }}>
         {user.chartStyle==="bars" ? (
-          <Bars totals={totals} goal={goals.calories} health={totals.health}/>
-        ) : (
           <>
-            <Plate totals={totals} goal={goals.calories} health={totals.health}/>
-            <RemainingCaption totals={totals} goal={goals.calories}/>
+            <Bars totals={totals} goal={goals.calories} health={totals.health}/>
+            <MacroLegend totals={totals} goals={goals}/>
           </>
+        ) : (
+          <Plate totals={totals} goal={goals.calories} health={totals.health} goals={goals}/>
         )}
-        <MacroLegend totals={totals} goals={goals}/>
-        {/* מעקב שתייה — מספר הכוסות שהוגדר בהגדרות */}
         <WaterCups count={waterCount} goal={waterGoal} onSet={onSetWater}/>
       </div>
 
-      {/* meals by type */}
       {TYPE_ORDER.map(t=>{
         const list = meals.filter(m=>m.type===t);
         const Ic = MEAL_TYPES[t].icon;
         const sub = list.reduce((s,m)=>s+(m.nutrition?.calories||0),0);
+        const has = list.length>0;
         return (
           <div key={t} style={{ marginBottom:16 }}>
             <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:10 }}>
-              <span style={{ display:"flex", alignItems:"center", gap:7, fontSize:15, fontWeight:500, color:T.ink }}>
-                <Ic size={17} color={T.coral}/> {MEAL_TYPES[t].label}
+              <span style={{ display:"flex", alignItems:"center", gap:8 }}>
+                <span style={{ display:"inline-flex", alignItems:"center", gap:7, borderRadius:999, padding:"8px 14px",
+                  fontSize:14, fontWeight:600, background: has ? T.gradPrimary : T.soft, color: has ? "#fff" : T.ink }}>
+                  <Ic size={16}/> {MEAL_TYPES[t].label}
+                </span>
+                {has && <span style={{ fontSize:13, color:T.text3 }}>{Math.round(sub)} קק״ל</span>}
               </span>
-              <div style={{ display:"flex", alignItems:"center", gap:8 }}>
-                {list.length>0 && <span style={{ fontSize:13, color:T.text3 }}>{Math.round(sub)} קק״ל</span>}
-                <button onClick={()=>onAdd(t)} aria-label={`הוספת ${MEAL_TYPES[t].label}`}
-                  style={{ ...iconBtn, background:T.soft }}>
-                  <Plus size={16} color={T.rose}/>
-                </button>
-              </div>
+              <button onClick={()=>onAdd(t)} aria-label={`הוספת ${MEAL_TYPES[t].label}`} style={{ ...circleBtn(T.soft), width:40, height:40 }}>
+                <Plus size={18} color={T.gradPrimary} strokeWidth={2.4}/>
+              </button>
             </div>
             {list.map(m=><MealCard key={m.id} meal={m} onClick={()=>onViewMeal(m)}
               onEdit={()=>onEditMeal(m)} onDelete={()=>onDeleteMeal(m.id)}/>)}
-            {list.length===0 && (
+            {!has && (
               <button onClick={()=>onAdd(t)} style={emptyState}>
                 <Plus size={16}/> הוספת {MEAL_TYPES[t].label}
               </button>
@@ -1885,16 +1902,14 @@ function DailyView({ date, setDate, day, user, goals, onAdd, onDeleteMeal, onVie
         );
       })}
 
-      {/* שיתוף היום לחבר / לניתוח חיצוני — בתחתית המסך, אחרי גלילת הארוחות */}
-      <div style={{ marginTop:6, paddingTop:20, borderTop:`1px solid ${T.border}`,
-        display:"grid", gridTemplateColumns:"repeat(2, minmax(0, 1fr))", gap:10 }}>
+      <div style={{ marginTop:6, display:"grid", gridTemplateColumns:"repeat(2, minmax(0, 1fr))", gap:10 }}>
         <button onClick={onShareImage} disabled={!hasMeals}
-          style={{ ...softBtn, minWidth:0, padding:"12px 8px", opacity: hasMeals ? 1 : .5,
+          style={{ ...softBtn, minWidth:0, padding:"13px 8px", opacity: hasMeals ? 1 : .5,
             cursor: hasMeals ? "pointer" : "default" }}>
           <ImageIcon size={16} style={{ flexShrink:0 }}/> שיתוף היום
         </button>
         <button onClick={onCopyDay} disabled={!hasMeals}
-          style={{ ...softBtn, minWidth:0, padding:"12px 8px", opacity: hasMeals ? 1 : .5,
+          style={{ ...softBtn, minWidth:0, padding:"13px 8px", opacity: hasMeals ? 1 : .5,
             cursor: hasMeals ? "pointer" : "default" }}>
           <Share2 size={16} style={{ flexShrink:0 }}/> ניתוח תזונתי
         </button>
@@ -1903,28 +1918,297 @@ function DailyView({ date, setDate, day, user, goals, onAdd, onDeleteMeal, onVie
   );
 }
 
+
+// ============================================================
+//  INSIGHTS — סיכום שבועי (נתונים מקומיים + שני משפטים ממודל AI)
+// ============================================================
+function weekStats(start, days, user) {
+  const list = Array.from({ length:7 }, (_,i)=>{
+    const d = addDays(start, i), k = key(d), day = days[k];
+    const t = dayTotals(day), g = goalsForDate(user, k);
+    return { d, k, day, t, g, meals:(day?.meals||[]), water: day?.water || 0 };
+  });
+  const logged = list.filter(x=>x.meals.length>0);
+  const n = logged.length || 1;
+  const avg = (f)=> logged.reduce((s,x)=>s+f(x),0)/n;
+  const inRange = logged.filter(x=> x.g.calories && Math.abs(x.t.calories - x.g.calories) <= x.g.calories*0.1).length;
+  const healthDays = logged.filter(x=>x.t.healthN>0);
+  const health = healthDays.length ? healthDays.reduce((s,x)=>s+x.t.health,0)/healthDays.length : 0;
+  let best = null;
+  logged.forEach(x=>x.meals.forEach(m=>{ const h = m.nutrition?.health||0; if (!best || h > (best.nutrition?.health||0)) best = m; }));
+  const goal = goalsForDate(user, key(addDays(start,6)));
+  const waterGoal = Math.min(MAX_WATER_CUPS, Math.max(1, user.waterCups || DEFAULT_WATER_CUPS));
+  return {
+    list, logged:logged.length, inRange, health, best, goal, waterGoal,
+    cal: avg(x=>x.t.calories), protein: avg(x=>x.t.protein), carbs: avg(x=>x.t.carbs), fat: avg(x=>x.t.fat),
+    water: list.reduce((s,x)=>s+x.water,0) / (list.filter(x=>x.water>0 || x.meals.length>0).length || 1),
+  };
+}
+
+function buildWeekPrompt(start, st, user) {
+  const r = (v)=> Math.round(v||0).toLocaleString("he-IL");
+  const dayStr = (d)=> `${HE_DAYS[d.getDay()]} ${d.getDate()} ב${HE_MONTHS[d.getMonth()]}`;
+  const lines = [];
+  lines.push("אתה תזונאי אמפתי. לפניך יומן אכילה של שבוע אחד. החזר אך ורק אובייקט JSON תקין, ללא טקסט נוסף, במבנה:");
+  lines.push('{"good": "משפט אחד על מה שעשיתי טוב השבוע", "improve": "משפט אחד על מה כדאי לשפר בשבוע הבא"}');
+  lines.push("כללים: עברית, פנייה בלשון נקבה, עד 25 מילים לכל משפט, ספציפי ומבוסס על הנתונים, מעשי ובטון מעודד. ימים בלי תיעוד אינם בהכרח ימי צום — ייתכן שפשוט לא תועדו.");
+  lines.push(`היעדים היומיים: ${r(st.goal.calories)} קק״ל, חלבון ${r(st.goal.protein)} ג׳, פחמימות ${r(st.goal.carbs)} ג׳, שומן ${r(st.goal.fat)} ג׳, שתייה ${st.waterGoal} כוסות.`);
+  lines.push(`--- השבוע ${dayStr(start)} עד ${dayStr(addDays(start,6))} ---`);
+  st.list.forEach(x=>{
+    if (!x.meals.length) { lines.push(`${dayStr(x.d)}: לא תועד`); return; }
+    const meals = x.meals.map(m=>`${m.name||"ארוחה"} (${mealType(m.type).label}, ${r(m.nutrition?.calories)} קק״ל)`).join("; ");
+    lines.push(`${dayStr(x.d)}: ${r(x.t.calories)} קק״ל · חלבון ${r(x.t.protein)} · פחמימות ${r(x.t.carbs)} · שומן ${r(x.t.fat)} ג׳ · מים ${x.water} כוסות · ${meals}`);
+  });
+  lines.push("--- סוף הנתונים ---");
+  return lines.join("\n");
+}
+
+function parseInsight(text) {
+  const raw = (text||"").trim();
+  try {
+    const m = raw.match(/\{[\s\S]*\}/);
+    const o = JSON.parse(m ? m[0] : raw);
+    if (typeof o.good === "string" && typeof o.improve === "string" && o.good.trim() && o.improve.trim())
+      return { good:o.good.trim(), improve:o.improve.trim() };
+  } catch {}
+  const g = raw.match(/["']?good["']?\s*[:=]\s*"([^"]+)"/i), im = raw.match(/["']?improve["']?\s*[:=]\s*"([^"]+)"/i);
+  if (g && im) return { good:g[1].trim(), improve:im[1].trim() };
+  return null;
+}
+
+function StatTile({ label, value, unit, sub }) {
+  return (
+    <div style={{ border:`1px solid ${T.border}`, borderRadius:24, padding:14, minWidth:0 }}>
+      <div style={{ fontSize:12.5, color:T.text2 }}>{label}</div>
+      <div style={{ marginTop:6 }}>
+        <span style={{ fontFamily:RF, fontSize:26, color:T.ink }}>{value}</span>
+        {unit && <span style={{ fontSize:13, color:T.text3, marginRight:4 }}>{unit}</span>}
+      </div>
+      {sub && <div style={{ fontSize:11.5, color:T.text3, marginTop:2 }}>{sub}</div>}
+    </div>
+  );
+}
+
+function InsightsView({ days, user, aiConfig }) {
+  const [offset, setOffset] = useState(1);
+  const start = addDays(startOfWeek(new Date()), -7*offset);
+  const wk = key(start);
+  const st = useMemo(()=> weekStats(start, days, user), [wk, days, user]);
+  const [cache, setCache] = useState(()=> loadInsights());
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [pasted, setPasted] = useState("");
+  const [copied, setCopied] = useState(false);
+  const [showPrompt, setShowPrompt] = useState(false);
+  const insight = cache[wk];
+  const hasKey = !!aiConfig?.apiKey?.trim();
+  const enough = st.logged >= 3;
+  const prompt = buildWeekPrompt(start, st, user);
+  const store = (v)=>{ const next = { ...loadInsights(), [wk]: v }; saveInsights(next); setCache(next); };
+  const model = MODEL_OPTIONS.find(m=>m.id===aiConfig?.model);
+
+  const run = async ()=>{
+    if (!hasKey || loading) return;
+    setLoading(true); setError("");
+    try {
+      const text = await sendToModel(prompt, aiConfig.apiKey, aiConfig.model || DEFAULT_MODEL, aiConfig.effort);
+      const r = parseInsight(text);
+      if (!r) throw new Error("לא הצלחתי לקרוא את תשובת המודל. נסי שוב או השתמשי בשיטה הידנית.");
+      store({ ...r, at:Date.now(), model:model?.label || "" });
+    } catch (err) {
+      setError(err?.message || "השליחה למודל נכשלה, נסי שוב.");
+    } finally {
+      setLoading(false);
+    }
+  };
+  useEffect(()=>{ if (hasKey && enough && !cache[wk]) run(); }, [wk, hasKey, enough]);
+
+  const copyPrompt = async ()=>{ const ok = await copyText(prompt); if (ok) { setCopied(true); setTimeout(()=>setCopied(false), 1800); } };
+  const extract = ()=>{
+    const r = parseInsight(pasted);
+    if (!r) { setError("לא הצלחתי לחלץ את התובנות מהטקסט. ודאי שהדבקת את התשובה המלאה."); return; }
+    setError(""); setPasted("");
+    store({ ...r, at:Date.now(), model:"" });
+  };
+  const when = (t)=>{ const d = new Date(t); return `${isSameDay(d,new Date()) ? "היום" : `${d.getDate()}.${d.getMonth()+1}`}, ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
+  const r0 = (v)=> Math.round(v||0).toLocaleString("he-IL");
+  const maxCal = Math.max(st.goal.calories*1.15, ...st.list.map(x=>x.t.calories), 1);
+
+  const showManual = enough && !insight && (!hasKey || !!error);
+
+  return (
+    <div style={{ display:"flex", flexDirection:"column", gap:14 }}>
+      <NavRow onPrev={()=>setOffset(o=>o+1)} onNext={()=>setOffset(o=>Math.max(1,o-1))}
+        sub={offset===1 ? "השבוע הקודם" : `לפני ${offset} שבועות`}
+        label={`${start.getDate()}–${addDays(start,6).getDate()} ב${HE_MONTHS[addDays(start,6).getMonth()]}`}/>
+
+      <section style={{ background:T.limeSoft, borderRadius:30, padding:18, display:"flex", flexDirection:"column", gap:12 }}>
+        <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:8 }}>
+          <span style={{ display:"flex", alignItems:"center", gap:8 }}>
+            <span style={{ width:38, height:38, borderRadius:"50%", background:T.gradPrimary, color:T.lime, display:"flex", alignItems:"center", justifyContent:"center" }}><Sparkles size={18}/></span>
+            <span style={{ fontFamily:RF, fontSize:18, color:T.ink }}>סיכום השבוע</span>
+          </span>
+          {insight?.model && <span style={{ fontSize:11, fontWeight:600, color:T.limeText, background:"rgba(255,255,255,.6)", borderRadius:999, padding:"4px 10px" }}>{insight.model}</span>}
+        </div>
+
+        {!enough && (
+          <p style={{ margin:0, fontSize:14, lineHeight:1.55, color:T.limeText }}>
+            תועדו {st.logged} מתוך 7 ימים בשבוע הזה. מ-3 ימים מתועדים ומעלה אפשר לקבל סיכום חכם — המשיכי לתעד!
+          </p>
+        )}
+
+        {enough && loading && (
+          <div style={{ display:"flex", alignItems:"center", gap:10, background:T.surface, borderRadius:22, padding:16, fontSize:14, color:T.text2 }}>
+            <Loader2 size={18} className="spin" color={T.gradPrimary}/> מנתחת את השבוע…
+          </div>
+        )}
+
+        {insight && !loading && (
+          <>
+            {[["good", "מה עשית טוב", Check, T.good, T.gradPrimary], ["improve", "מה אפשר לשפר השבוע", Target, T.carbsL, T.carbsT]].map(([k,l,Ic,bg,col])=>(
+              <div key={k} style={{ background:T.surface, borderRadius:22, padding:14, display:"flex", gap:10 }}>
+                <span style={{ width:30, height:30, borderRadius:"50%", background:bg, color:col, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}><Ic size={16} strokeWidth={2.4}/></span>
+                <span style={{ minWidth:0 }}>
+                  <span style={{ display:"block", fontSize:13, fontWeight:700, color:col }}>{l}</span>
+                  <span style={{ display:"block", fontSize:14, lineHeight:1.55, marginTop:3, color:T.ink }}>{insight[k]}</span>
+                </span>
+              </div>
+            ))}
+            <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:8, fontSize:12, color:T.limeText }}>
+              <span>עודכן {when(insight.at)}</span>
+              {hasKey && <button onClick={run} style={{ ...pill, background:"rgba(255,255,255,.75)", color:T.gradPrimary }}><RefreshCw size={14}/> ניתוח מחדש</button>}
+            </div>
+          </>
+        )}
+
+        {error && <p style={{ margin:0, fontSize:12.5, color:T.fatT, background:T.fatL, borderRadius:14, padding:"9px 12px" }}>{error}</p>}
+
+        {showManual && (
+          <>
+            {!hasKey && (
+              <p style={{ margin:0, fontSize:13.5, lineHeight:1.55, color:T.limeText }}>
+                אין מפתח API מחובר — העתיקי את הבקשה למנוע AI חיצוני והדביקי כאן את התשובה. אפשר להוסיף מפתח בעמוד הפרופיל.
+              </p>
+            )}
+            <div style={{ background:T.surface, borderRadius:24, padding:14 }}>
+              <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:8 }}><span style={stepChip}>1</span><span style={{ fontSize:14, fontWeight:600, color:T.ink }}>העתקת הבקשה</span></div>
+              <button onClick={copyPrompt} style={{ ...primaryBtn, width:"100%", ...(copied ? { background:T.good, color:T.gradPrimary, boxShadow:"none" } : {}) }}>
+                {copied ? <><Check size={18}/> הועתק ללוח</> : <><Copy size={18}/> העתקת הבקשה</>}
+              </button>
+              <button onClick={()=>setShowPrompt(v=>!v)} style={{ ...linkBtn, display:"block", margin:"10px auto 0", fontSize:12.5, color:T.text2, textDecoration:"underline" }}>
+                {showPrompt ? "הסתרת נוסח הבקשה" : "הצגת נוסח הבקשה"}
+              </button>
+              {showPrompt && <textarea readOnly value={prompt} style={{ ...input, height:110, resize:"none", fontSize:12, lineHeight:1.55, marginTop:8 }}/>}
+              <div style={{ display:"flex", alignItems:"center", gap:8, margin:"14px 0 8px" }}><span style={stepChip}>2</span><span style={{ fontSize:14, fontWeight:600, color:T.ink }}>הדבקת התשובה</span></div>
+              <textarea value={pasted} onChange={e=>setPasted(e.target.value)} placeholder="הדביקי כאן את תשובת המנוע…"
+                aria-label="תשובת המנוע" style={{ ...input, height:80, resize:"none", fontSize:13, borderRadius:20 }}/>
+              <button onClick={extract} disabled={!pasted.trim()}
+                style={{ ...primaryBtn, width:"100%", marginTop:10, opacity:pasted.trim()?1:.45, cursor:pasted.trim()?"pointer":"not-allowed" }}>
+                <Sparkles size={16}/> הצגת התובנות
+              </button>
+            </div>
+          </>
+        )}
+      </section>
+
+      <div style={{ display:"grid", gridTemplateColumns:"repeat(2, minmax(0, 1fr))", gap:10 }}>
+        <StatTile label="ממוצע יומי" value={st.logged ? r0(st.cal) : "—"} unit="קק״ל" sub={`מתוך יעד ${r0(st.goal.calories)}`}/>
+        <StatTile label="ימים מתועדים" value={`${st.logged}/7`} unit="ימים"/>
+        <StatTile label="ימים ביעד" value={st.inRange} unit="ימים" sub="בטווח ±10% מהיעד"/>
+        <StatTile label="דירוג בריאות ממוצע" value={st.health ? st.health.toFixed(1) : "—"} unit="★" sub="מתוך 5"/>
+      </div>
+
+      <section style={{ ...card2 }}>
+        <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:12 }}>
+          <span style={{ fontFamily:RF, fontSize:16, color:T.ink }}>קלוריות לפי יום</span>
+          <span style={{ display:"flex", alignItems:"center", gap:6, fontSize:11.5, color:T.text3 }}><span style={{ width:16, borderTop:`2px dashed ${T.gradPrimary}` }}/>יעד {r0(st.goal.calories)}</span>
+        </div>
+        <div style={{ position:"relative", height:150, display:"flex", alignItems:"flex-end", gap:8, padding:"0 4px" }}>
+          <div aria-hidden="true" style={{ position:"absolute", left:0, right:0, bottom:150*st.goal.calories/maxCal, borderTop:`2px dashed ${T.gradPrimary}`, opacity:.5 }}/>
+          {st.list.map(x=>{
+            const inR = x.g.calories && Math.abs(x.t.calories - x.g.calories) <= x.g.calories*0.1;
+            const over = x.g.calories && x.t.calories > x.g.calories*1.1;
+            const h = x.meals.length ? Math.max(150*x.t.calories/maxCal, 6) : 6;
+            return (
+              <div key={x.k} title={`${r0(x.t.calories)} קק״ל`} style={{ flex:1, display:"flex", justifyContent:"center" }}>
+                <div style={{ width:"100%", maxWidth:30, height:h, borderRadius:"10px 10px 6px 6px",
+                  background: !x.meals.length ? T.soft : inR ? T.gradPrimary : over ? T.over : T.lime }}/>
+              </div>
+            );
+          })}
+        </div>
+        <div style={{ display:"flex", gap:8, padding:"6px 4px 0" }}>
+          {st.list.map(x=><span key={x.k} style={{ flex:1, textAlign:"center", fontSize:12, color:T.text3 }}>{HE_DAYS_SHORT[x.d.getDay()]}</span>)}
+        </div>
+        <div style={{ display:"flex", flexWrap:"wrap", gap:14, marginTop:10, fontSize:11.5, color:T.text2 }}>
+          {[[T.gradPrimary,"ביעד"],[T.lime,"מתחת ליעד"],[T.over,"מעל היעד"]].map(([c,l])=>(
+            <span key={l} style={{ display:"flex", alignItems:"center", gap:5 }}><span style={{ width:10, height:10, borderRadius:3, background:c }}/>{l}</span>
+          ))}
+        </div>
+      </section>
+
+      <section style={{ ...card2, display:"flex", flexDirection:"column", gap:12 }}>
+        <span style={{ fontFamily:RF, fontSize:16, color:T.ink }}>ממוצע מאקרו יומי</span>
+        {[["חלבון", st.protein, st.goal.protein, T.protein, T.proteinL], ["פחמימות", st.carbs, st.goal.carbs, T.carbs, T.carbsL], ["שומן", st.fat, st.goal.fat, T.fat, T.fatL]].map(([l,v,g,c,tint])=>(
+          <div key={l}>
+            <div style={{ display:"flex", justifyContent:"space-between", fontSize:13, marginBottom:5, color:T.ink }}>
+              <span style={{ fontWeight:600 }}>{l}</span>
+              <span style={{ color:T.text2 }}><span style={{ fontFamily:RF, color:T.ink }}>{st.logged ? r0(v) : "—"}</span> / {r0(g)} ג׳</span>
+            </div>
+            <div style={{ height:8, borderRadius:9, background:tint, overflow:"hidden" }}>
+              <div style={{ width:`${g ? Math.min(v/g,1)*100 : 0}%`, height:"100%", borderRadius:9, background:c }}/>
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <div style={{ display:"grid", gridTemplateColumns:"repeat(2, minmax(0, 1fr))", gap:10 }}>
+        <div style={{ background:T.waterCard, borderRadius:24, padding:14 }}>
+          <div style={{ display:"flex", alignItems:"center", gap:6, fontSize:12.5, fontWeight:600, color:T.waterText }}><Droplet size={15}/> שתייה ממוצעת</div>
+          <div style={{ marginTop:6, color:T.waterText }}><span style={{ fontFamily:RF, fontSize:24 }}>{st.water.toFixed(1)}</span><span style={{ fontSize:12 }}> / {st.waterGoal} כוסות</span></div>
+        </div>
+        <div style={{ border:`1px solid ${T.border}`, borderRadius:24, padding:14, minWidth:0 }}>
+          <div style={{ fontSize:12.5, color:T.text2 }}>הארוחה הבריאה ביותר</div>
+          {st.best ? (
+            <div style={{ display:"flex", alignItems:"center", gap:6, marginTop:6 }}>
+              <span style={{ fontSize:22 }}>{st.best.emoji || mealType(st.best.type).emoji}</span>
+              <span style={{ fontSize:13.5, fontWeight:600, lineHeight:1.3, color:T.ink, overflowWrap:"anywhere" }}>{st.best.name}</span>
+            </div>
+          ) : <div style={{ marginTop:6, fontSize:13, color:T.text3 }}>—</div>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ============================================================
 //  CALENDAR VIEW (week / month)
 // ============================================================
-function CalendarView({ days, user, onPick, onShareWeek }) {
-  const [mode, setMode] = useState("week");
+function CalendarView({ days, user, onPick, onShareWeek, aiConfig }) {
+  const [mode, setMode] = useState(()=> readUI().calMode || "week");
   const [anchor, setAnchor] = useState(new Date());
   const [sharing, setSharing] = useState(false);
+  const pick = (m)=>{ setMode(m); writeUI({ calMode:m }); };
 
   return (
     <div style={{ padding:"14px 18px 120px" }}>
-      <div style={{ display:"flex", gap:8, marginBottom:16 }}>
-        {[["week","שבועי"],["month","חודשי"]].map(([m,l])=>(
-          <button key={m} onClick={()=>setMode(m)} style={{ ...segBtn, ...(mode===m?segActive:{}) }}>{l}</button>
+      <h2 style={{ fontFamily:RF, fontSize:26, fontWeight:400, color:T.ink, margin:"6px 0 14px" }}>לוח שנה</h2>
+      <div role="tablist" style={{ display:"grid", gridTemplateColumns:"repeat(3, minmax(0, 1fr))", gap:4,
+        background:T.soft, borderRadius:999, padding:4, marginBottom:16 }}>
+        {[["week","שבועי"],["month","חודשי"],["insights","תובנות"]].map(([m,l])=>(
+          <button key={m} role="tab" aria-selected={mode===m} onClick={()=>pick(m)}
+            style={{ border:"none", borderRadius:999, padding:"10px 4px", fontSize:14, cursor:"pointer",
+              fontWeight: mode===m ? 600 : 500, background: mode===m ? T.gradPrimary : "transparent",
+              color: mode===m ? "#fff" : T.text2 }}>{l}</button>
         ))}
       </div>
-      {mode==="week"
-        ? <WeekGrid anchor={anchor} setAnchor={setAnchor} days={days} user={user} onPick={onPick}/>
-        : <MonthGrid anchor={anchor} setAnchor={setAnchor} days={days} user={user} onPick={onPick}/>}
+      {mode==="week" && <WeekGrid anchor={anchor} setAnchor={setAnchor} days={days} user={user} onPick={onPick}/>}
+      {mode==="month" && <MonthGrid anchor={anchor} setAnchor={setAnchor} days={days} user={user} onPick={onPick}/>}
+      {mode==="insights" && <InsightsView days={days} user={user} aiConfig={aiConfig}/>}
       {mode==="week" && <button disabled={sharing} onClick={async ()=>{
         setSharing(true);
         try { await onShareWeek(anchor); } finally { setSharing(false); }
-      }} style={{ ...softBtn, width:"100%", marginTop:20, opacity:sharing?.6:1 }}>
+      }} style={{ ...softBtn, width:"100%", marginTop:16, background:T.limeSoft, color:T.ink, opacity:sharing?.6:1 }}>
         {sharing ? <Loader2 size={16} className="spin"/> : <ImageIcon size={16}/>}
         {sharing ? "מכינה תמונה…" : "שיתוף השבוע"}
       </button>}
@@ -1939,28 +2223,30 @@ function WeekGrid({ anchor, setAnchor, days, user, onPick }) {
     <div>
       <NavRow onPrev={()=>setAnchor(addDays(anchor,-7))} onNext={()=>setAnchor(addDays(anchor,7))}
         label={`${start.getDate()}–${addDays(start,6).getDate()} ב${HE_MONTHS[start.getMonth()]}`}/>
-      <div style={{ display:"flex", flexDirection:"column", gap:10, marginTop:14 }}>
+      <div style={{ display:"flex", flexDirection:"column", gap:8, marginTop:14 }}>
         {week.map(d=>{
           const day = days[key(d)]; const t = dayTotals(day);
           const g = goalsForDate(user, key(d));
           const pct = g.calories ? Math.min(t.calories/g.calories,1) : 0;
+          const has = (day?.meals||[]).length>0;
           const emojis = (day?.meals||[]).slice(0,5).map(m=>m.emoji||mealType(m.type).emoji).join(" ");
           return (
             <button key={key(d)} onClick={()=>onPick(d)} style={weekRow}>
-              <div style={{ width:44, textAlign:"center" }}>
-                <p style={{ margin:0, fontSize:12, color:T.text3 }}>{HE_DAYS[d.getDay()]}</p>
-                <p style={{ margin:"2px 0 0", fontSize:18, fontWeight:500, color:T.ink }}>{d.getDate()}</p>
-              </div>
-              <div style={{ flex:1 }}>
-                <div style={{ fontSize:16, minHeight:20 }}>{emojis || <span style={{ color:T.text3, fontSize:13 }}>—</span>}</div>
-                <div style={{ height:6, background:T.border, borderRadius:4, marginTop:6, overflow:"hidden" }}>
-                  <div style={{ width:`${pct*100}%`, height:6, background:T.gradPrimary }}/>
-                </div>
-              </div>
-              <div style={{ textAlign:"left", width:70 }}>
-                <p style={{ margin:0, fontSize:14, fontWeight:500, color:T.ink }}>{Math.round(t.calories)}</p>
-                <p style={{ margin:0, fontSize:10, color:T.text3 }}>/ {g.calories}</p>
-              </div>
+              <span style={{ width:46, height:46, borderRadius:"50%", flexShrink:0, background: has ? T.limeSoft : T.soft,
+                display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center" }}>
+                <span style={{ fontSize:9.5, color:T.limeText, lineHeight:1.15 }}>{HE_DAYS[d.getDay()]}</span>
+                <span style={{ fontFamily:RF, fontSize:16, color:T.ink, lineHeight:1.15 }}>{d.getDate()}</span>
+              </span>
+              <span style={{ flex:1, minWidth:0, display:"flex", flexDirection:"column", gap:7, textAlign:"right" }}>
+                <span style={{ fontSize:16, lineHeight:1, minHeight:16 }}>{emojis || <span style={{ color:T.text3, fontSize:13 }}>אין ארוחות</span>}</span>
+                <span style={{ height:6, background:T.soft, borderRadius:9, overflow:"hidden" }}>
+                  <span style={{ display:"block", width:`${pct*100}%`, height:6, borderRadius:9, background:T.gradPrimary }}/>
+                </span>
+              </span>
+              <span style={{ textAlign:"left", width:58, flexShrink:0 }}>
+                <span style={{ display:"block", fontFamily:RF, fontSize:15, color:T.ink }}>{Math.round(t.calories).toLocaleString("he-IL")}</span>
+                <span style={{ display:"block", fontSize:11, color:T.text3 }}>/ {g.calories.toLocaleString("he-IL")}</span>
+              </span>
             </button>
           );
         })}
@@ -1978,42 +2264,49 @@ function MonthGrid({ anchor, setAnchor, days, user, onPick }) {
     <div>
       <NavRow onPrev={()=>setAnchor(new Date(y,mo-1,1))} onNext={()=>setAnchor(new Date(y,mo+1,1))}
         label={`${HE_MONTHS[mo]} ${y}`}/>
-      <div style={{ display:"grid", gridTemplateColumns:"repeat(7,1fr)", gap:4, marginTop:14 }}>
-        {HE_DAYS.map(d=><div key={d} style={{ textAlign:"center", fontSize:11, color:T.text3, paddingBottom:4 }}>{d[0]}</div>)}
-        {cells.map((d,i)=>{
-          if(!d) return <div key={i}/>;
-          const day=days[key(d)]; const t=dayTotals(day);
-          const g=goalsForDate(user,key(d));
-          const pct=g.calories?Math.min(t.calories/g.calories,1):0;
-          const has=(day?.meals||[]).length>0;
-          const isToday=isSameDay(d,new Date());
-          return (
-            <button key={key(d)} onClick={()=>onPick(d)} style={{ ...monthCell, ...(isToday?{ border:`1.5px solid ${T.rose}` }:{}) }}>
-              <span style={{ fontSize:12, color:T.ink, fontWeight:isToday?700:400 }}>{d.getDate()}</span>
-              {has ? (
-                <div style={{ width:22, height:22, borderRadius:"50%", marginTop:3,
-                  background:`conic-gradient(${T.rose} ${pct*360}deg, ${T.border} 0deg)`,
-                  display:"flex", alignItems:"center", justifyContent:"center" }}>
-                  <div style={{ width:14, height:14, borderRadius:"50%", background:T.surface,
-                    fontSize:8, display:"flex", alignItems:"center", justifyContent:"center", color:T.text3 }}>
-                    {(day.meals||[]).length}
-                  </div>
-                </div>
-              ) : <div style={{ height:22, marginTop:3 }}/>}
-            </button>
-          );
-        })}
+      <div style={{ border:`1px solid ${T.border}`, borderRadius:28, padding:"14px 10px", marginTop:14 }}>
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(7, minmax(0, 1fr))", gap:5 }}>
+          {HE_DAYS_SHORT.map(d=><div key={d} style={{ textAlign:"center", fontSize:11, fontWeight:600, color:T.text3, paddingBottom:4 }}>{d.replace("׳","")}</div>)}
+          {cells.map((d,i)=>{
+            if(!d) return <div key={i}/>;
+            const day=days[key(d)]; const t=dayTotals(day);
+            const g=goalsForDate(user,key(d));
+            const pct=g.calories?Math.min(t.calories/g.calories,1):0;
+            const has=(day?.meals||[]).length>0;
+            const isToday=isSameDay(d,new Date());
+            const bg = isToday ? T.gradPrimary : (has ? T.limeTrack : T.surface);
+            const col = isToday ? "#fff" : T.ink;
+            return (
+              <button key={key(d)} onClick={()=>onPick(d)} style={{ ...monthCell, background:bg }}>
+                <span style={{ fontFamily:RF, fontSize:13, color:col }}>{d.getDate()}</span>
+                {has ? (
+                  <span style={{ width:24, height:24, borderRadius:"50%", marginTop:3,
+                    background:`conic-gradient(${isToday ? "#fff" : T.gradPrimary} ${pct*360}deg, ${isToday ? "rgba(255,255,255,.25)" : T.limeSoft} 0deg)`,
+                    display:"flex", alignItems:"center", justifyContent:"center" }}>
+                    <span style={{ width:16, height:16, borderRadius:"50%", background:bg,
+                      fontSize:9, fontWeight:600, display:"flex", alignItems:"center", justifyContent:"center", color:col }}>
+                      {(day.meals||[]).length}
+                    </span>
+                  </span>
+                ) : <span style={{ height:24, marginTop:3 }}/>}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
 }
 
-function NavRow({ onPrev, onNext, label }) {
+function NavRow({ onPrev, onNext, label, sub }) {
   return (
     <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between" }}>
-      <button onClick={onPrev} style={iconBtn}><ChevronRight size={20} color={T.text2}/></button>
-      <span style={{ fontSize:15, fontWeight:500, color:T.ink }}>{label}</span>
-      <button onClick={onNext} style={iconBtn}><ChevronLeft size={20} color={T.text2}/></button>
+      <button onClick={onPrev} aria-label="הקודם" style={{ ...circleBtn(T.soft), width:44, height:44 }}><ChevronRight size={20} color={T.text2}/></button>
+      <span style={{ textAlign:"center" }}>
+        {sub && <span style={{ display:"block", fontSize:12, color:T.text3 }}>{sub}</span>}
+        <span style={{ display:"block", fontFamily:RF, fontSize:18, color:T.ink }}>{label}</span>
+      </span>
+      <button onClick={onNext} aria-label="הבא" style={{ ...circleBtn(T.soft), width:44, height:44 }}><ChevronLeft size={20} color={T.text2}/></button>
     </div>
   );
 }
@@ -2024,8 +2317,8 @@ function NavRow({ onPrev, onNext, label }) {
 function LibraryView({ savedMeals, onQuickAdd, onEdit, onDelete, onView }) {
   return (
     <div style={{ padding:"14px 18px 120px" }}>
-      <h2 style={{ fontSize:22, fontWeight:700, color:T.ink, margin:"6px 0 4px" }}>ספריית ארוחות</h2>
-      <p style={{ fontSize:14, color:T.text2, margin:"0 0 18px" }}>ארוחות חוזרות — הוספה ליום בלחיצה אחת, בלי חישוב מחדש. לחצו על ארוחה לפרטים וערכים מלאים.</p>
+      <h2 style={{ fontFamily:RF, fontSize:26, fontWeight:400, color:T.ink, margin:"6px 0 6px" }}>ספריית ארוחות</h2>
+      <p style={{ fontSize:14, lineHeight:1.55, color:T.text2, margin:"0 0 18px" }}>ארוחות חוזרות — הוספה ליום בלחיצה אחת, בלי חישוב מחדש. לחצו על ארוחה לפרטים וערכים מלאים.</p>
       {savedMeals.length===0 && (
         <div style={{ ...emptyState, cursor:"default", flexDirection:"column", gap:6, padding:"28px 16px" }}>
           <BookOpen size={26}/><span>אין עדיין ארוחות שמורות. שמרי ארוחה מזרימת ההוספה.</span>
@@ -2034,12 +2327,11 @@ function LibraryView({ savedMeals, onQuickAdd, onEdit, onDelete, onView }) {
       {savedMeals.map(sm=>(
         <div key={sm.id} onClick={()=>onView(sm)} role="button" tabIndex={0}
           onKeyDown={(e)=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); onView(sm); } }}
-          style={{ background:T.surface, borderRadius:18, padding:14, boxShadow:T.shCard, cursor:"pointer",
-          display:"flex", alignItems:"center", gap:8, marginBottom:11 }}>
-          <div style={{ width:44, height:44, borderRadius:14, background:T.proteinL, display:"flex",
-            alignItems:"center", justifyContent:"center", fontSize:22, flexShrink:0 }}>{sm.emoji||"🍽️"}</div>
+          style={{ background:T.surface, borderRadius:24, padding:"10px 12px", border:`1px solid ${T.border}`, cursor:"pointer",
+          display:"flex", alignItems:"center", gap:10, marginBottom:10 }}>
+          <div style={{ fontSize:34, lineHeight:1, flexShrink:0 }}>{sm.emoji||"🍽️"}</div>
           <div style={{ flex:1, minWidth:0 }}>
-            <p title={sm.name} style={{ margin:0, fontSize:15, fontWeight:500, color:T.ink,
+            <p title={sm.name} style={{ margin:0, fontFamily:RF, fontSize:15.5, color:T.ink,
               lineHeight:1.3, overflowWrap:"anywhere" }}>{sm.name}</p>
             <p style={{ margin:"3px 0 0", fontSize:12, color:T.text3,
               whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>
@@ -2050,9 +2342,11 @@ function LibraryView({ savedMeals, onQuickAdd, onEdit, onDelete, onView }) {
                 color:T.carbs, background:T.carbsL, borderRadius:999, padding:"2px 8px" }}>לא נבדק על ידי מודל</span>
             )}
           </div>
-          <button onClick={(e)=>{ e.stopPropagation(); onQuickAdd(sm); }} style={{ ...pill, padding:"7px 12px", flexShrink:0 }}><Plus size={14}/> הוספה</button>
-          <button onClick={(e)=>{ e.stopPropagation(); onEdit(sm); }} aria-label="עריכה" style={{ ...iconBtn, flexShrink:0 }}><Pencil size={16} color={T.text3}/></button>
-          <button onClick={(e)=>{ e.stopPropagation(); onDelete(sm.id); }} aria-label="מחיקה" style={{ ...iconBtn, flexShrink:0 }}><Trash2 size={16} color={T.text3}/></button>
+          <button onClick={(e)=>{ e.stopPropagation(); onQuickAdd(sm); }} style={{ ...pill, padding:"8px 12px", flexShrink:0, background:T.gradPrimary, color:"#fff" }}><Plus size={14} strokeWidth={2.4}/> הוספה</button>
+          <div style={{ display:"flex", flexDirection:"column", gap:4, flexShrink:0 }}>
+            <button onClick={(e)=>{ e.stopPropagation(); onEdit(sm); }} aria-label="עריכה" style={{ ...circleBtn(T.soft), width:32, height:32 }}><Pencil size={14} color={T.text2}/></button>
+            <button onClick={(e)=>{ e.stopPropagation(); onDelete(sm.id); }} aria-label="מחיקה" style={{ ...circleBtn(T.soft), width:32, height:32 }}><Trash2 size={14} color={T.text2}/></button>
+          </div>
         </div>
       ))}
     </div>
@@ -2067,14 +2361,13 @@ function LibraryView({ savedMeals, onQuickAdd, onEdit, onDelete, onView }) {
 // ============================================================
 function Segmented({ options, value, onChange }) {
   return (
-    <div style={{ display:"flex", background:T.pillBg, borderRadius:12, padding:3, gap:3 }}>
+    <div style={{ display:"flex", background:T.pillBg, borderRadius:999, padding:4, gap:4 }}>
       {options.map(([v, lead, label])=>(
         <button key={v} onClick={()=>onChange(v)}
           style={{ flex:1, display:"flex", alignItems:"center", justifyContent:"center", gap:6,
-            border:"none", borderRadius:9, padding:"8px 6px", fontSize:12.5, fontWeight:500, cursor:"pointer",
+            border:"none", borderRadius:999, padding:"9px 6px", fontSize:13, fontWeight: value===v ? 600 : 500, cursor:"pointer",
             background: value===v ? T.gradPrimary : "transparent",
-            color: value===v ? "#fff" : T.text2,
-            boxShadow: value===v ? T.shGlow : "none" }}>
+            color: value===v ? "#fff" : T.text2 }}>
           {lead && <span style={{ fontSize:15, display:"inline-flex" }}>{lead}</span>}
           {label}
         </button>
@@ -2084,17 +2377,18 @@ function Segmented({ options, value, onChange }) {
 }
 
 // כרטיס מתקפל — כותרת קומפקטית עם סיכום, ובלחיצה נפתח לעריכה (טוגל עצמאי לכל כרטיס)
-function Section({ title, summary, summaryColor, badge, children }) {
+function Section({ title, summary, summaryColor, badge, children, hero, lead }) {
   const [open, setOpen] = useState(false);
   return (
-    <div style={{ background:T.surface, borderRadius:18, padding:14, boxShadow:T.shCard, marginBottom:12 }}>
+    <div style={{ background: hero ? T.limeSoft : T.surface, borderRadius:26, padding:16, border: hero ? "none" : `1px solid ${T.border}`, marginBottom:12 }}>
       <button onClick={()=>setOpen(o=>!o)} aria-expanded={open}
         style={{ width:"100%", display:"flex", alignItems:"center", gap:10, background:"none",
           border:"none", padding:0, cursor:"pointer", textAlign:"right" }}>
+        {lead}
         <div style={{ flex:1, minWidth:0 }}>
-          <div style={{ fontSize:15, fontWeight:500, color:T.ink }}>{title}</div>
+          <div style={{ fontFamily:RF, fontSize:16.5, color:T.ink }}>{title}</div>
           {summary && (
-            <div style={{ fontSize:12.5, color:summaryColor||T.text3, marginTop:2,
+            <div style={{ fontSize:12.5, color:summaryColor||(hero ? T.limeText : T.text3), marginTop:2,
               whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{summary}</div>
           )}
         </div>
@@ -2190,9 +2484,10 @@ function ProfileView({ user, setUser, onSetGoal, themeMode, onSetTheme, onExport
 
   return (
     <div style={{ padding:"14px 18px 120px" }}>
-      <h2 style={{ fontSize:22, fontWeight:700, color:T.ink, margin:"6px 0 14px" }}>הפרופיל שלי</h2>
+      <h2 style={{ fontFamily:RF, fontSize:26, fontWeight:400, color:T.ink, margin:"6px 0 14px" }}>הפרופיל שלי</h2>
 
-      <Section
+      <Section hero
+        lead={<span style={{ width:48, height:48, borderRadius:"50%", background:T.surface, fontSize:26, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>{user.character==="chef_m" ? "👨‍🍳" : "👩‍🍳"}</span>}
         title="הפרטים והיעדים"
         summary={`${user.name||"ללא שם"} · ${draft.calories} קק״ל · ${draft.protein}/${draft.carbs}/${draft.fat} ג׳`}
         badge={goalChanged ? (
@@ -2206,9 +2501,9 @@ function ProfileView({ user, setUser, onSetGoal, themeMode, onSetTheme, onExport
           onChange={e=>setDraft(d=>({ ...d, calories:parseInt(e.target.value)||0 }))}/>
         <label style={{ ...lbl, marginTop:14 }}>יעדי מאקרו יומיים (גרם)</label>
         <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:8 }}>
-          <MacroGoalInput color={T.protein} label="חלבון" value={draft.protein} onChange={v=>setDraft(d=>({ ...d, protein:v }))}/>
-          <MacroGoalInput color={T.carbs} label="פחמימות" value={draft.carbs} onChange={v=>setDraft(d=>({ ...d, carbs:v }))}/>
-          <MacroGoalInput color={T.fat} label="שומן" value={draft.fat} onChange={v=>setDraft(d=>({ ...d, fat:v }))}/>
+          <MacroGoalInput color={T.proteinT} label="חלבון" value={draft.protein} onChange={v=>setDraft(d=>({ ...d, protein:v }))}/>
+          <MacroGoalInput color={T.carbsT} label="פחמימות" value={draft.carbs} onChange={v=>setDraft(d=>({ ...d, carbs:v }))}/>
+          <MacroGoalInput color={T.fatT} label="שומן" value={draft.fat} onChange={v=>setDraft(d=>({ ...d, fat:v }))}/>
         </div>
         {goalChanged && (
           <button onClick={()=>setConfirmGoals(true)} style={{ ...primaryBtn, width:"100%", marginTop:12 }}>
@@ -2246,7 +2541,7 @@ function ProfileView({ user, setUser, onSetGoal, themeMode, onSetTheme, onExport
         <div style={{ display:"flex", alignItems:"center", gap:12 }}>
           <button type="button" aria-label="הפחתת כוס מים"
             onClick={()=>setUser({ ...user, waterCups: Math.max(1, waterCups-1) })}
-            style={{ width:42, height:42, borderRadius:13, border:"none", background:T.pillBg, color:T.ink,
+            style={{ width:44, height:44, borderRadius:"50%", border:"none", background:T.waterCard, color:T.waterText,
               fontSize:22, fontWeight:600, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center" }}>−</button>
           <div style={{ flex:1, textAlign:"center" }}>
             <span style={{ fontSize:20, fontWeight:700, color:T.ink }}>{waterCups}</span>
@@ -2257,7 +2552,7 @@ function ProfileView({ user, setUser, onSetGoal, themeMode, onSetTheme, onExport
           </div>
           <button type="button" aria-label="הוספת כוס מים"
             onClick={()=>setUser({ ...user, waterCups: Math.min(MAX_WATER_CUPS, waterCups+1) })}
-            style={{ width:42, height:42, borderRadius:13, border:"none", background:T.pillBg, color:T.ink,
+            style={{ width:44, height:44, borderRadius:"50%", border:"none", background:T.waterCard, color:T.waterText,
               fontSize:22, fontWeight:600, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center" }}>+</button>
         </div>
       </Section>
@@ -2325,7 +2620,7 @@ function ProfileView({ user, setUser, onSetGoal, themeMode, onSetTheme, onExport
         </p>
       </Section>
 
-      <button onClick={onReset} style={{ ...linkBtn, marginTop:20, color:T.fat }}>איפוס כל הנתונים</button>
+      <button onClick={onReset} style={{ ...linkBtn, marginTop:20, color:T.fatT }}>איפוס כל הנתונים</button>
 
       <button onClick={reloadLatest} disabled={updateBusy}
         style={{ ...softBtn, width:"100%", marginTop:18, opacity:updateBusy?.65:1 }}>
@@ -2364,22 +2659,26 @@ function Onboarding({ onDone }) {
   const [gc, setGc] = useState(200);
   const [gf, setGf] = useState(60);
   return (
-    <div style={{ minHeight:"100dvh", background:T.gradPrimary, display:"flex", flexDirection:"column",
-      justifyContent:"center", padding:"40px 26px", color:"#fff" }}>
-      <p style={{ fontSize:15, fontWeight:500, opacity:.9, margin:0 }}>ברוכים הבאים ל־</p>
-      <h1 style={{ fontSize:44, fontWeight:700, margin:"4px 0 8px" }}>בְּתֵאָבוֹן</h1>
-      <p style={{ fontSize:16, opacity:.94, margin:"0 0 28px", maxWidth:320 }}>
-        יומן הארוחות שמחשב עבורך — פשוט כותבים מה אכלתם.
-      </p>
-      <div style={{ background:T.surface, borderRadius:24, padding:20, color:T.ink, boxShadow:"0 20px 50px rgba(0,0,0,.2)" }}>
+    <div style={{ minHeight:"100dvh", background:T.page, display:"flex", flexDirection:"column", paddingBottom:28 }}>
+      <div style={{ background:T.limeSoft, borderRadius:"0 0 40px 40px", padding:"56px 24px 30px", position:"relative", overflow:"hidden" }}>
+        <div aria-hidden="true" style={{ position:"absolute", width:180, height:180, borderRadius:"50%", background:"#fff", opacity:.3, top:-60, left:-50 }}/>
+        <p style={{ fontSize:15, color:T.limeText, margin:0, position:"relative" }}>ברוכים הבאים ל־</p>
+        <h1 style={{ fontFamily:RF, fontSize:46, fontWeight:400, color:T.gradPrimary, margin:"4px 0 10px", position:"relative" }}>בְּתֵאָבוֹן</h1>
+        <p style={{ fontSize:16, lineHeight:1.5, color:T.limeText, margin:0, maxWidth:320, position:"relative" }}>
+          יומן הארוחות שמחשב עבורך — פשוט כותבים מה אכלתם.
+        </p>
+      </div>
+      <div style={{ padding:"20px 20px 0", color:T.ink }}>
         <label style={lbl}>איך לקרוא לך?</label>
         <input style={input} value={name} onChange={e=>setName(e.target.value)} placeholder="השם שלך"/>
         <label style={{ ...lbl, marginTop:16 }}>בחרי דמות מלווה</label>
         <div style={{ display:"flex", gap:10 }}>
           {[["chef_m","👨‍🍳","שף"],["chef_f","👩‍🍳","שפית"]].map(([v,e,l])=>(
-            <button key={v} onClick={()=>setChar(v)}
-              style={{ ...typeBtn, flex:1, padding:"14px 8px", ...(character===v?{ background:T.gradPrimary, color:"#fff", border:"1.5px solid transparent" }:{}) }}>
-              <span style={{ fontSize:30 }}>{e}</span><span style={{ fontSize:13 }}>{l}</span>
+            <button key={v} onClick={()=>setChar(v)} aria-pressed={character===v}
+              style={{ ...typeBtn, flex:1, padding:"14px 8px", borderRadius:24,
+                ...(character===v?{ background:T.gradPrimary, color:"#fff", border:"1px solid transparent", fontWeight:600 }:{}) }}>
+              <span style={{ fontSize:32, width:52, height:52, borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center",
+                background: character===v ? "#fff" : "transparent" }}>{e}</span><span style={{ fontSize:13 }}>{l}</span>
             </button>
           ))}
         </div>
@@ -2387,14 +2686,58 @@ function Onboarding({ onDone }) {
         <input style={input} inputMode="numeric" value={goal} onChange={e=>setGoal(parseInt(e.target.value)||0)}/>
         <label style={{ ...lbl, marginTop:16 }}>יעדי מאקרו יומיים (גרם)</label>
         <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:8 }}>
-          <MacroGoalInput color={T.protein} label="חלבון" value={gp} onChange={setGp}/>
-          <MacroGoalInput color={T.carbs} label="פחמימות" value={gc} onChange={setGc}/>
-          <MacroGoalInput color={T.fat} label="שומן" value={gf} onChange={setGf}/>
+          <MacroGoalInput color={T.proteinT} label="חלבון" value={gp} onChange={setGp}/>
+          <MacroGoalInput color={T.carbsT} label="פחמימות" value={gc} onChange={setGc}/>
+          <MacroGoalInput color={T.fatT} label="שומן" value={gf} onChange={setGf}/>
         </div>
         <button disabled={!name.trim()} onClick={()=>onDone({ name:name.trim(), character, goal, goalProtein:gp, goalCarbs:gc, goalFat:gf })}
-          style={{ ...primaryBtn, width:"100%", marginTop:20, opacity:name.trim()?1:.45 }}>
+          style={{ ...primaryBtn, width:"100%", marginTop:22, opacity:name.trim()?1:.45 }}>
           בואו נתחיל <ArrowLeft size={18}/>
         </button>
+      </div>
+    </div>
+  );
+}
+
+
+// ============================================================
+//  WHAT'S NEW — מוצג פעם אחת אחרי עדכון גרסה
+// ============================================================
+function WhatsNew({ onClose, onOpenInsights }) {
+  const items = [
+    [Sparkles, "עיצוב חדש לגמרי", "מראה נקי ורענן: כרטיסים עגולים, ליים וירוק, וצבעים חדשים לחלבון, לפחמימות ולשומן."],
+    [Target, "דף תובנות שבועיות", "בלוח השנה › תובנות: נתוני השבוע הקודם וסיכום AI של מה עשית טוב ומה אפשר לשפר."],
+    [BookOpen, "יומן מחודש", "כרטיס סיכום עם המאקרו, כרטיס שתייה וכרטיסי ארוחה עם פירוט חלבון, פחמימות ושומן."],
+    [Check, "הנתונים שלך במקום", "כל הארוחות, היעדים והספרייה נשמרו בדיוק כמו שהיו."],
+  ];
+  return (
+    <div style={{ ...overlay, zIndex:70, alignItems:"center", justifyContent:"center", padding:"0 18px" }} onTouchMove={blockBackdropScroll}>
+      <div role="dialog" aria-modal="true" aria-labelledby="whatsnew-title"
+        style={{ background:T.surface, borderRadius:32, width:"100%", maxWidth:400, maxHeight:"90dvh", overflowY:"auto",
+          boxShadow:"0 30px 60px rgba(0,0,0,.25)", animation:"rise .25s ease" }}>
+        <div style={{ background:T.limeSoft, borderRadius:"32px 32px 0 0", padding:"24px 22px 20px", position:"relative", overflow:"hidden" }}>
+          <div aria-hidden="true" style={{ position:"absolute", width:150, height:150, borderRadius:"50%", background:"#fff", opacity:.3, top:-50, left:-40 }}/>
+          <span style={{ position:"relative", display:"inline-flex", alignItems:"center", gap:6, background:T.gradPrimary, color:"#fff", borderRadius:999, padding:"5px 12px", fontSize:12.5, fontWeight:600 }}>
+            <Gift size={14}/> גרסה {APP_VERSION}
+          </span>
+          <h2 id="whatsnew-title" style={{ position:"relative", fontFamily:RF, fontSize:26, fontWeight:400, color:T.ink, margin:"12px 0 4px" }}>מה חדש בבְּתֵאָבוֹן</h2>
+          <p style={{ position:"relative", margin:0, fontSize:14, color:T.limeText }}>כמה דברים שהשתנו מאז הפעם הקודמת</p>
+        </div>
+        <div style={{ padding:"18px 20px 20px", display:"flex", flexDirection:"column", gap:14 }}>
+          {items.map(([Ic,t,d])=>(
+            <div key={t} style={{ display:"flex", gap:12 }}>
+              <span style={{ width:38, height:38, borderRadius:"50%", background:T.soft, color:T.gradPrimary, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}><Ic size={18}/></span>
+              <span>
+                <span style={{ display:"block", fontSize:15, fontWeight:600, color:T.ink }}>{t}</span>
+                <span style={{ display:"block", fontSize:13.5, lineHeight:1.5, color:T.text2, marginTop:2 }}>{d}</span>
+              </span>
+            </div>
+          ))}
+          <div style={{ display:"flex", flexDirection:"column", gap:8, marginTop:6 }}>
+            <button onClick={onOpenInsights} style={{ ...primaryBtn, width:"100%" }}><Target size={17}/> לדף התובנות</button>
+            <button onClick={onClose} style={{ ...softBtn, width:"100%" }}>מעולה, הבנתי</button>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -2468,6 +2811,7 @@ export default function App() {
   const [editMeal, setEditMeal] = useState(null);
   const [editSavedMeal, setEditSavedMeal] = useState(null);
   const [confirmState, setConfirmState] = useState(null);
+  const [whatsNew, setWhatsNew] = useState(false);
   const [aiConfig, setAiConfig] = useState(null);
   // מצב תצוגה: מערכת / בהיר / כהה
   const [themeMode, setThemeMode] = useState(()=> loadTheme());
@@ -2497,6 +2841,7 @@ export default function App() {
       d.user = withGoalHistory(d.user, dayKeys[0]);
     }
     setData(d);
+    if (d.user && loadSeenVersion() !== APP_VERSION) setWhatsNew(true);
     const ai = loadAIConfig();
     if (ai && (!ai.model || !MODEL_IDS.includes(ai.model))) {
       ai.model = DEFAULT_MODEL;
@@ -2515,10 +2860,10 @@ export default function App() {
 
   // נעילת גלילת הרקע כשפופ-אפ פתוח — הגלילה מתאפשרת רק בתוך הפופ-אפ
   useEffect(()=>{
-    const anyOpen = !!(modal || detailsMeal || editMeal || editSavedMeal || confirmState);
+    const anyOpen = !!(modal || detailsMeal || editMeal || editSavedMeal || confirmState || whatsNew);
     document.body.style.overflow = anyOpen ? "hidden" : "";
     return ()=>{ document.body.style.overflow = ""; };
-  },[modal, detailsMeal, editMeal, editSavedMeal, confirmState]);
+  },[modal, detailsMeal, editMeal, editSavedMeal, confirmState, whatsNew]);
 
   // הודעת אישור זמנית ("הועתק"/"הודבק")
   useEffect(()=>{ if(!toast) return; const t=setTimeout(()=>setToast(""),1900); return ()=>clearTimeout(t); },[toast]);
@@ -2544,7 +2889,7 @@ export default function App() {
   // onboarding
   if(!data.user) return (
     <div style={{ ...frame, "--palette-accent":T.accent, "--palette-ring":T.accentRing }}>
-      <Onboarding onDone={(user)=>setData(d=>({ ...d, user: withGoalHistory({ ...user }, key(new Date())) }))}/>
+      <Onboarding onDone={(user)=>{ saveSeenVersion(APP_VERSION); setData(d=>({ ...d, user: withGoalHistory({ ...user }, key(new Date())) })); }}/>
     </div>
   );
 
@@ -2744,7 +3089,7 @@ export default function App() {
             </div>
           </div>
         )}
-        {tab==="calendar" && <CalendarView days={data.days} user={data.user} onShareWeek={shareWeekImage}
+        {tab==="calendar" && <CalendarView days={data.days} user={data.user} aiConfig={aiConfig} onShareWeek={shareWeekImage}
           onPick={(d)=>{ goToDate(d); setTab("daily"); }}/>}
         {tab==="library" && <LibraryView savedMeals={data.savedMeals}
           onQuickAdd={quickAddSaved} onEdit={setEditSavedMeal}
@@ -2759,7 +3104,7 @@ export default function App() {
       <div style={navBar}>
         <NavItem icon={BookOpen} label="יומן" active={tab==="daily"} onClick={()=>{ goToDate(new Date()); setTab("daily"); }}/>
         <NavItem icon={CalendarDays} label="לוח שנה" active={tab==="calendar"} onClick={()=>setTab("calendar")}/>
-        <button onClick={()=>openAdd(null)} aria-label="הוספת ארוחה" style={fab}><Plus size={28} color="#fff"/></button>
+        <button onClick={()=>openAdd(null)} aria-label="הוספת ארוחה" style={fab}><Plus size={26} color="#1F3A2E" strokeWidth={2.4}/></button>
         <NavItem icon={LayoutGrid} label="ספרייה" active={tab==="library"} onClick={()=>setTab("library")}/>
         <NavItem icon={User} label="פרופיל" active={tab==="profile"} onClick={()=>setTab("profile")}/>
       </div>
@@ -2812,8 +3157,14 @@ export default function App() {
           onConfirm={()=>{ const fn=confirmState.onConfirm; setConfirmState(null); if(fn) fn(); }}/>
       )}
 
+      {whatsNew && (
+        <WhatsNew
+          onClose={()=>{ saveSeenVersion(APP_VERSION); setWhatsNew(false); }}
+          onOpenInsights={()=>{ saveSeenVersion(APP_VERSION); setWhatsNew(false); writeUI({ calMode:"insights" }); setTab("calendar"); }}/>
+      )}
+
       {toast && (
-        <div style={{ position:"fixed", left:0, right:0, bottom:92, margin:"0 auto", width:"fit-content",
+        <div style={{ position:"fixed", left:0, right:0, bottom:96, margin:"0 auto", width:"fit-content",
           maxWidth:"88%", background:T.ink, color:T.page, padding:"11px 18px", borderRadius:999,
           fontSize:13.5, fontWeight:500, boxShadow:T.shRaised, zIndex:60, animation:"rise .25s ease",
           pointerEvents:"none", textAlign:"center" }}>
@@ -2825,11 +3176,13 @@ export default function App() {
 }
 
 function NavItem({ icon:Icon, label, active, onClick }) {
+  const col = active ? T.gradPrimary : T.navIdle;
   return (
-    <button onClick={onClick} style={{ background:"none", border:"none", cursor:"pointer",
-      display:"flex", flexDirection:"column", alignItems:"center", gap:3, padding:4 }}>
-      <Icon size={23} color={active?T.violet:T.navIdle} strokeWidth={active?2.4:2}/>
-      <span style={{ fontSize:10, fontWeight:active?500:400, color:active?T.violet:T.navIdle }}>{label}</span>
+    <button onClick={onClick} aria-current={active ? "page" : undefined} style={{ background:"none", border:"none", cursor:"pointer",
+      display:"flex", flexDirection:"column", alignItems:"center", gap:3, padding:"6px 8px", minWidth:44 }}>
+      <Icon size={22} color={MODE_NAME==="dark" && active ? T.lime : col} strokeWidth={active?2.3:1.9}/>
+      <span style={{ fontSize:11, fontWeight:active?600:400, color:MODE_NAME==="dark" && active ? T.lime : col }}>{label}</span>
+      <span style={{ width:5, height:5, borderRadius:"50%", background: active ? (MODE_NAME==="dark" ? T.lime : T.gradPrimary) : "transparent" }}/>
     </button>
   );
 }
@@ -2841,72 +3194,74 @@ let frame, navBar, fab, overlay, sheet, closeBtn, lbl, input,
     primaryBtn, softBtn, ghostBtn, pill, linkBtn, typeBtn, emptyState,
     card2, savedRow, stepChip, segBtn, segActive, weekRow, monthCell;
 
-const miniBadge = (bg)=>({ width:30, height:30, borderRadius:10, background:bg, display:"flex", alignItems:"center", justifyContent:"center" });
+const miniBadge = (bg)=>({ width:38, height:38, borderRadius:"50%", background:bg, display:"flex", alignItems:"center", justifyContent:"center" });
 
 function buildStyles(){
   frame = { direction:"rtl", fontFamily:"'Heebo',system-ui,sans-serif", width:"100%",
     maxWidth:480, minHeight:"100dvh", margin:"0 auto", background:T.page,
     position:"relative", overflowX:"hidden", boxShadow:T.shFrame };
 
-  navBar = { position:"fixed", bottom:0, left:0, right:0, margin:"0 auto", maxWidth:480, height:74,
-    background:T.navBg, backdropFilter:"blur(12px)", borderTop:`1px solid ${T.border}`,
-    display:"flex", alignItems:"center", justifyContent:"space-around", padding:"0 20px", zIndex:40 };
+  navBar = { position:"fixed", bottom:"calc(12px + env(safe-area-inset-bottom, 0px))", left:0, right:0, margin:"0 auto",
+    width:"calc(100% - 28px)", maxWidth:452, height:68, boxSizing:"border-box",
+    background:T.navBg, border:`1px solid ${T.border}`, borderRadius:34,
+    boxShadow:"0 12px 30px rgba(31,58,46,.12)",
+    display:"flex", alignItems:"center", justifyContent:"space-around", padding:"0 6px", zIndex:40 };
 
-  fab = { width:56, height:56, borderRadius:20, background:T.gradPrimary, border:"4px solid "+T.page,
-    display:"flex", alignItems:"center", justifyContent:"center", marginTop:-26, cursor:"pointer",
-    boxShadow:T.shFab };
+  fab = { width:54, height:54, borderRadius:"50%", background:T.lime, border:"none",
+    display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer",
+    boxShadow:T.shFab, flexShrink:0 };
 
   overlay = { position:"fixed", inset:0, background:T.overlayBg, backdropFilter:"blur(3px)",
     display:"flex", alignItems:"flex-end", justifyContent:"center", zIndex:50,
     paddingTop:"max(env(safe-area-inset-top, 0px), 12px)" };
-  sheet = { background:T.page, width:"100%", maxWidth:480, maxHeight:"100%", borderRadius:"28px 28px 0 0",
+  sheet = { background:T.surface, width:"100%", maxWidth:480, maxHeight:"100%", borderRadius:"32px 32px 0 0",
     padding:"20px 18px calc(22px + env(safe-area-inset-bottom, 0px))", display:"flex", flexDirection:"column",
     overflow:"hidden", overscrollBehavior:"contain", animation:"rise .28s ease" };
 
-  // כפתור סגירה גדול וברור — יעד מגע נוח במובייל
   closeBtn = { width:44, height:44, borderRadius:"50%", border:"none", background:T.pillBg,
     display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0,
     cursor:"pointer", touchAction:"manipulation" };
 
-  lbl = { display:"block", fontSize:13, fontWeight:500, color:T.text2, marginBottom:7 };
+  lbl = { display:"block", fontSize:13, fontWeight:600, color:T.text2, marginBottom:7 };
   input = { width:"100%", fontSize:15, padding:"11px 14px", border:`1.5px solid ${T.border}`,
-    borderRadius:12, background:T.surface, outline:"none", textAlign:"right", color:T.ink };
+    borderRadius:16, background:T.surface, outline:"none", textAlign:"right", color:T.ink, boxSizing:"border-box" };
 
   primaryBtn = { display:"inline-flex", alignItems:"center", justifyContent:"center", gap:8,
-    border:"none", fontSize:15, fontWeight:500, padding:"13px 20px", borderRadius:999,
+    border:"none", fontSize:15, fontWeight:600, padding:"14px 20px", borderRadius:999,
     background:T.gradPrimary, color:"#fff", cursor:"pointer", boxShadow:T.shGlow };
   softBtn = { display:"inline-flex", alignItems:"center", justifyContent:"center", gap:7,
-    border:"none", fontSize:15, fontWeight:500, padding:"13px 20px", borderRadius:999,
-    background:T.soft, color:T.rose, cursor:"pointer" };
+    border:"none", fontSize:15, fontWeight:600, padding:"14px 20px", borderRadius:999,
+    background:T.soft, color:T.ink, cursor:"pointer" };
   ghostBtn = { display:"inline-flex", alignItems:"center", justifyContent:"center", gap:7,
-    fontSize:14, fontWeight:500, padding:"11px 18px", borderRadius:999,
+    fontSize:14, fontWeight:600, padding:"12px 18px", borderRadius:999,
     background:"transparent", color:T.violet, border:`1.5px solid ${T.violet}`, cursor:"pointer" };
   pill = { display:"inline-flex", alignItems:"center", gap:6, border:"none", fontSize:13,
-    fontWeight:500, padding:"9px 14px", borderRadius:999, background:T.pillBg, color:T.pillText, cursor:"pointer" };
-  linkBtn = { background:"none", border:"none", color:T.violet, fontSize:13, fontWeight:500,
+    fontWeight:600, padding:"9px 14px", borderRadius:999, background:T.pillBg, color:T.pillText, cursor:"pointer" };
+  linkBtn = { background:"none", border:"none", color:T.violet, fontSize:13, fontWeight:600,
     cursor:"pointer", padding:0 };
 
-  typeBtn = { display:"flex", flexDirection:"column", alignItems:"center", gap:5, padding:"12px 6px",
-    border:`1.5px solid ${T.border}`, borderRadius:14, background:T.surface, color:T.text2, cursor:"pointer" };
+  typeBtn = { display:"flex", flexDirection:"column", alignItems:"center", gap:6, padding:"12px 6px",
+    border:`1px solid ${T.border}`, borderRadius:22, background:T.surface, color:T.text2, cursor:"pointer" };
 
   emptyState = { width:"100%", display:"flex", alignItems:"center", justifyContent:"center", gap:8,
-    background:`linear-gradient(135deg,${T.emptyFrom},${T.emptyTo})`, border:`1.5px dashed ${T.emptyBorder}`,
-    borderRadius:20, padding:15, color:T.fat, fontSize:14, fontWeight:500, cursor:"pointer" };
+    background:"transparent", border:`1.5px dashed ${T.emptyBorder}`,
+    borderRadius:24, padding:15, color:T.text2, fontSize:14, fontWeight:500, cursor:"pointer" };
 
-  card2 = { background:T.surface, borderRadius:18, padding:16, boxShadow:T.shCard };
+  card2 = { background:T.surface, borderRadius:26, padding:16, border:`1px solid ${T.border}` };
   savedRow = { width:"100%", display:"flex", alignItems:"center", gap:10, padding:"9px 8px",
     background:"none", border:"none", cursor:"pointer", borderRadius:10 };
-  stepChip = { width:20, height:20, borderRadius:"50%", background:T.gradPrimary, color:"#fff",
-    fontSize:12, fontWeight:500, display:"inline-flex", alignItems:"center", justifyContent:"center", flexShrink:0 };
+  stepChip = { width:24, height:24, borderRadius:"50%", background:T.gradPrimary, color:"#fff",
+    fontSize:12, fontWeight:600, display:"inline-flex", alignItems:"center", justifyContent:"center", flexShrink:0 };
 
-  segBtn = { flex:1, padding:"10px", borderRadius:12, border:`1.5px solid ${T.border}`,
-    background:T.surface, color:T.text2, fontSize:14, fontWeight:500, cursor:"pointer" };
-  segActive = { background:T.gradPrimary, color:"#fff", border:"1.5px solid transparent", boxShadow:T.shGlow };
+  segBtn = { flex:1, display:"inline-flex", alignItems:"center", justifyContent:"center", gap:6,
+    padding:"10px", borderRadius:999, border:"none",
+    background:T.soft, color:T.text2, fontSize:14, fontWeight:500, cursor:"pointer" };
+  segActive = { background:T.gradPrimary, color:"#fff", fontWeight:600 };
 
   weekRow = { display:"flex", alignItems:"center", gap:12, width:"100%", background:T.surface,
-    border:`1px solid ${T.border}`, borderRadius:16, padding:"12px 14px", cursor:"pointer", boxShadow:T.shCard };
+    border:`1px solid ${T.border}`, borderRadius:22, padding:"8px 14px 8px 12px", cursor:"pointer" };
   monthCell = { display:"flex", flexDirection:"column", alignItems:"center", background:T.surface,
-    border:`1px solid ${T.border}`, borderRadius:12, padding:"6px 2px", cursor:"pointer", minHeight:52 };
+    border:"none", borderRadius:16, padding:"6px 2px", cursor:"pointer", minHeight:56 };
 }
 buildStyles();
 

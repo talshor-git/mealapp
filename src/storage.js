@@ -7,6 +7,8 @@ const KEY = "beteavon:data:v1";
 const AI_KEY = "beteavon:ai:v1";
 const THEME_KEY = "beteavon:theme:v1";
 const CLIP_KEY = "beteavon:clipboard:v1";
+const INSIGHTS_KEY = "beteavon:insights:v1";
+const SEEN_KEY = "beteavon:seenVersion:v1";
 export const THEME_MODES = ["system", "light", "dark"];
 
 export function loadData() {
@@ -73,5 +75,35 @@ export function loadTheme() {
 export function saveTheme(mode) {
   try {
     localStorage.setItem(THEME_KEY, THEME_MODES.includes(mode) ? mode : "system");
+  } catch {}
+}
+
+export function loadInsights() {
+  try {
+    const raw = localStorage.getItem(INSIGHTS_KEY);
+    const v = raw ? JSON.parse(raw) : null;
+    return v && typeof v === "object" ? v : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveInsights(map) {
+  try {
+    localStorage.setItem(INSIGHTS_KEY, JSON.stringify(map || {}));
+  } catch {}
+}
+
+export function loadSeenVersion() {
+  try {
+    return localStorage.getItem(SEEN_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+export function saveSeenVersion(v) {
+  try {
+    localStorage.setItem(SEEN_KEY, v);
   } catch {}
 }

@@ -1,7 +1,7 @@
 {
   "name": "beteavon",
   "private": true,
-  "version": "2.68.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
