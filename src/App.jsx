@@ -156,7 +156,9 @@ const UNITS = ["גרם", "מ״ל", "יחידה", "כף", "כוס", "פרוסה"]
 const HE_DAYS = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
 const HE_DAYS_SHORT = ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"];
 const HE_MONTHS = ["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
-const APP_VERSION = "2.0";
+const APP_VERSION = "2.1";
+// מזהה תוכן הפופ-אפ "מה חדש" — מתעדכן רק כשיש חדשות להציג
+const WHATS_NEW_ID = "2.0";
 // משך תוקף "לוח ההעתקה" — ארוחה מועתקת ניתנת להדבקה למשך דקה בלבד
 const CLIP_TTL_MS = 60 * 1000;
 
@@ -415,7 +417,7 @@ function Stars({ value, size=18, onChange }) {
 function CupButton({ filled, onClick, label }) {
   return (
     <button type="button" onClick={onClick} aria-label={label} aria-pressed={filled}
-      style={{ width:34, height:40, padding:0, cursor:"pointer", WebkitTapHighlightColor:"transparent",
+      style={{ flex:"1 1 0", minWidth:0, maxWidth:34, aspectRatio:"34 / 40", height:"auto", padding:0, cursor:"pointer", WebkitTapHighlightColor:"transparent",
         border:"none", borderRadius:"10px 10px 14px 14px",
         background: filled ? T.water : T.waterSoft,
         boxShadow: filled ? "inset 0 -12px 0 rgba(255,255,255,.18)" : `inset 0 0 0 1.5px ${T.waterEdge}` }}/>
@@ -436,7 +438,7 @@ function WaterCups({ count, goal, onSet }) {
           <span style={{ fontFamily:RF, fontSize:16 }}>{c}/{g}</span> כוסות · {(c*CUP_ML).toLocaleString("he-IL")} מתוך {(g*CUP_ML).toLocaleString("he-IL")} מ״ל
         </span>
       </div>
-      <div style={{ display:"flex", flexWrap:"wrap", justifyContent: g<=8 ? "space-between" : "flex-start", gap:7 }}>
+      <div style={{ display:"flex", flexWrap:"nowrap", alignItems:"flex-end", justifyContent:"space-between", gap: g>14 ? 3 : g>10 ? 4 : 7 }}>
         {Array.from({ length:g }, (_,i)=>(
           <CupButton key={i} filled={i < c}
             onClick={()=> onSet && onSet(i+1 === c ? i : i+1)}
@@ -2841,7 +2843,7 @@ export default function App() {
       d.user = withGoalHistory(d.user, dayKeys[0]);
     }
     setData(d);
-    if (d.user && loadSeenVersion() !== APP_VERSION) setWhatsNew(true);
+    if (d.user && loadSeenVersion() !== WHATS_NEW_ID) setWhatsNew(true);
     const ai = loadAIConfig();
     if (ai && (!ai.model || !MODEL_IDS.includes(ai.model))) {
       ai.model = DEFAULT_MODEL;
@@ -2889,7 +2891,7 @@ export default function App() {
   // onboarding
   if(!data.user) return (
     <div style={{ ...frame, "--palette-accent":T.accent, "--palette-ring":T.accentRing }}>
-      <Onboarding onDone={(user)=>{ saveSeenVersion(APP_VERSION); setData(d=>({ ...d, user: withGoalHistory({ ...user }, key(new Date())) })); }}/>
+      <Onboarding onDone={(user)=>{ saveSeenVersion(WHATS_NEW_ID); setData(d=>({ ...d, user: withGoalHistory({ ...user }, key(new Date())) })); }}/>
     </div>
   );
 
@@ -3159,8 +3161,8 @@ export default function App() {
 
       {whatsNew && (
         <WhatsNew
-          onClose={()=>{ saveSeenVersion(APP_VERSION); setWhatsNew(false); }}
-          onOpenInsights={()=>{ saveSeenVersion(APP_VERSION); setWhatsNew(false); writeUI({ calMode:"insights" }); setTab("calendar"); }}/>
+          onClose={()=>{ saveSeenVersion(WHATS_NEW_ID); setWhatsNew(false); }}
+          onOpenInsights={()=>{ saveSeenVersion(WHATS_NEW_ID); setWhatsNew(false); writeUI({ calMode:"insights" }); setTab("calendar"); }}/>
       )}
 
       {toast && (
